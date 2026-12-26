@@ -1,0 +1,5 @@
+dist
+coverage
+reference-assets
+src/data/draft
+package-lock.json
