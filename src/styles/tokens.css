@@ -1,7 +1,15 @@
-:root {
+@theme {
   --color-cream: #f5f1e8;
   --color-sage: #8ba888;
   --color-forest: #203c36;
   --color-gold: #e9b872;
   --color-navy: #18252f;
+  --color-paper: #fbf8f1;
+  --color-line: #d9d2c0;
+  --color-muted: #4a5a60;
+
+  --font-display: 'Space Grotesk Variable', 'Noto Sans Tamil Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Noto Sans Tamil Variable', system-ui, sans-serif;
+
+  --radius-card: 1rem;
 }

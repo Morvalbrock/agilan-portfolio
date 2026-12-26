@@ -17,3 +17,8 @@
 - Phase 3: Tamil strings were written by the assistant and have NOT been reviewed by a Tamil speaker. They need owner review before release. Profile text exists in both `public.json` (English source) and `ta.json`/`en.json` under `profile.*`; keep them in sync when editing.
 - Phase 3: `npm run audit:dist` compares the build against draft strings, which exist only locally (gitignored). On a clean clone or in CI the draft check is vacuous; it still flags reference-asset files. The check is weak until the app imports data (Phase 4).
 - Phase 3: no canonical/Open Graph URL is emitted because the public site URL is unknown (`VITE_PUBLIC_SITE_URL` unset).
+- Phase 4: the traditional portfolio is the only experience so far; there is no "Start My Journey" button until the 3D world exists (the hero renders it only when a handler is passed). `WebGLFallback` and `useWebGLSupport` are implemented and tested but not wired to anything yet.
+- Phase 4: only the profile text and AI-workflow concept are translated. Data-driven records (education, experience, projects, ...) render in their source language and are marked lang="en" under the Tamil UI.
+- Phase 4: the nav shows inline links from 1280px up and a menu button below. The header container (max-w-7xl) is wider than the content column (max-w-5xl), so the logo sits left of the content edge. Cosmetic.
+- Phase 4 axe results cover automated WCAG 2.2 A/AA rules only at 320/375/768/1440 in English and Tamil on Chromium; manual screen-reader review has not been done.
+- Fixed in Phase 4 after e2e/screenshot review: deep links (/#contact) did not scroll because the target rendered after the browser's hash scroll; axe was sampled mid-animation; header labels wrapped at 1440px.

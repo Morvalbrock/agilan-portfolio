@@ -52,7 +52,21 @@
     "email": "Email",
     "github": "GitHub",
     "linkedin": "LinkedIn",
-    "downloadResume": "Download resume"
+    "downloadResume": "Download resume",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Sections",
+    "copyEmail": "Copy email address",
+    "copied": "Email address copied",
+    "copyFailed": "Could not copy. Please copy it manually.",
+    "present": "Present",
+    "role": "Role",
+    "stack": "Stack",
+    "features": "Features",
+    "status": "Status",
+    "demo": "Live demo",
+    "source": "Source code",
+    "home": "Agilan S. home"
   },
   "hero": {
     "greeting": "Hello, I’m Agilan.",
@@ -94,5 +108,18 @@
       "UAT",
       "Deployment"
     ]
+  },
+  "fallback": {
+    "unsupported": {
+      "title": "3D view unavailable",
+      "body": "Your browser or device does not support WebGL, so the interactive world cannot run. The full portfolio is available as regular text."
+    },
+    "error": {
+      "title": "The 3D world could not load",
+      "body": "Something went wrong while loading the interactive world. The full portfolio is available as regular text."
+    }
+  },
+  "footer": {
+    "note": "Built with React and TypeScript."
   }
 }

@@ -4,7 +4,7 @@ Check off only after implementation and verification.
 - [x] Phase 1 — Review reference, private images, scope, missing biography and approvals; prepare plan.
 - [x] Phase 2 — Initialize Vite strict TS, dependency lock, lint, typecheck, scripts, architecture and data validation. (data validation moved to Phase 3; see KNOWN_LIMITATIONS)
 - [x] Phase 3 — Approved public data pipeline, site metadata, English/Tamil translations. (public.json is hand-reviewed; validator enforces an allow-list, no generator script)
-- [ ] Phase 4 — Traditional HTML portfolio, responsive design system, accessible UI and fallback.
+- [x] Phase 4 — Traditional HTML portfolio, responsive design system, accessible UI and fallback.
 - [ ] Phase 5 — Procedural world with eight landmarks, terrain, roads, lighting, colliders and world bounds.
 - [ ] Phase 6 — Procedural Agilan avatar, pivots, character controller and eight animation states; model adapter.
 - [ ] Phase 7 — Arc-length guided scroll and checkpoint system; free exploration, keyboard, touch, collision, reset, click travel.
