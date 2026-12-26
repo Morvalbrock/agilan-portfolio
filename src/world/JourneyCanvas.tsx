@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3, type Camera } from 'three';
 import type { Box } from '../camera/cameraMath';
@@ -200,13 +201,23 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
 /** The 3D world with the player wired to scroll (guided) and to keyboard / stick / click (free). */
 export default function JourneyCanvas({ inputs }: { inputs: JourneyInputs }) {
   const quality = useMemo(() => detectQuality(), []);
+  // Adaptive pixel ratio: render at 1x while the frame rate is poor, and go back up when it recovers.
+  const [lowDpr, setLowDpr] = useState(false);
   return (
     <Canvas
       shadows
-      dpr={[1, performanceConfig.maxDpr[quality]]}
+      dpr={lowDpr ? 1 : [1, performanceConfig.maxDpr[quality]]}
       camera={{ position: [-9, 8, 9], fov: 45, near: 0.5, far: 400 }}
       gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
     >
+      {/* Fixed thresholds (not drei's refresh-rate guess) so a display capped at 30 Hz keeps full sharpness. */}
+      <PerformanceMonitor
+        bounds={() => [26, 50]}
+        flipflops={3}
+        onDecline={() => setLowDpr(true)}
+        onIncline={() => setLowDpr(false)}
+        onFallback={() => setLowDpr(true)}
+      />
       <JourneyWorld quality={quality} inputs={inputs} />
     </Canvas>
   );

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { publicData } from '../data';
-import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { TraditionalPortfolio } from '../traditional/TraditionalPortfolio';
 
 const WorldPreview = lazy(() => import('./WorldPreview'));
@@ -15,12 +14,12 @@ const getHash = () => window.location.hash;
 
 /**
  * Selects the experience. The traditional portfolio is the default and the 3D journey lives at #journey
- * ("Start My Journey", offered only when WebGL is available). #journey-preview is the same journey with a
+ * ("Start My Journey"; that screen shows an accessible fallback when WebGL is unavailable, so the landing
+ * page never has to create a WebGL context just to decide whether to show the button). #journey-preview is the same journey with a
  * diagnostic readout for tests; the world and character previews are unlinked inspection tools.
  */
 export function PortfolioMode() {
   const hash = useSyncExternalStore(subscribe, getHash, () => '');
-  const webgl = useWebGLSupport();
   if (hash === '#world-preview') {
     return (
       <Suspense fallback={null}>
@@ -45,13 +44,9 @@ export function PortfolioMode() {
   return (
     <TraditionalPortfolio
       data={publicData}
-      onStartJourney={
-        webgl
-          ? () => {
-              window.location.hash = '#journey';
-            }
-          : undefined
-      }
+      onStartJourney={() => {
+        window.location.hash = '#journey';
+      }}
     />
   );
 }
