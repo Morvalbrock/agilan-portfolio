@@ -66,7 +66,19 @@
     "status": "Status",
     "demo": "Live demo",
     "source": "Source code",
-    "home": "Agilan S. home"
+    "home": "Agilan S. home",
+    "skipIntro": "Skip intro",
+    "interact": "Interact",
+    "chapters": "Chapters",
+    "mode": "Mode",
+    "journeyProgress": "Journey progress",
+    "visitedCount": "{n} of {total} chapters visited",
+    "miniMap": "Mini-map",
+    "gotIt": "Got it",
+    "loadingWorld": "Loading the world…",
+    "speaker": "Agilan",
+    "stageGuided": "3D journey. Scroll the page to move along the path.",
+    "stageFree": "3D journey, free exploration. Use WASD or arrow keys to walk, Shift to run, E to interact."
   },
   "hero": {
     "greeting": "Hello, I’m Agilan.",
@@ -121,5 +133,14 @@
   },
   "footer": {
     "note": "Built with React and TypeScript."
+  },
+  "guide": {
+    "guided": "Guided Story: scroll the page to walk the journey.",
+    "keyboard": "Free Exploration: walk with WASD or the arrow keys and hold Shift to run. Click the scene first so it has keyboard focus.",
+    "touch": "On a touch screen: drag the on-screen stick, or tap the ground.",
+    "interact": "Near a destination, press E or use the button to open its chapter.",
+    "tipGuided": "Scroll to walk the journey.",
+    "tipFree": "Walk with WASD or the arrow keys.",
+    "tipTouch": "Drag the stick or tap the ground to walk."
   }
 }

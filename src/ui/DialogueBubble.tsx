@@ -22,10 +22,10 @@ export function DialogueBubble({
       className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex justify-center px-3"
     >
       {chapter && (
-        <div className="pointer-events-auto flex w-full max-w-lg items-end gap-3 rounded-3xl border border-line bg-cream p-3 shadow-xl">
+        <div className="pointer-events-auto flex w-full max-w-lg flex-col gap-2 min-[480px]:flex-row min-[480px]:items-end min-[480px]:gap-3 rounded-3xl border border-line bg-cream p-3 shadow-xl">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-muted">
-              Agilan · {t(`chapters.${chapter}.title`)}
+              {t('ui.speaker')} · {t(`chapters.${chapter}.title`)}
             </p>
             <p data-testid="dialogue-text" className="text-base leading-snug">
               {t(`chapters.${chapter}.dialogue`)}

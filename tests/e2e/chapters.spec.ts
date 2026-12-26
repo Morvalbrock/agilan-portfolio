@@ -30,6 +30,12 @@ const scrollToFraction = (page: Page, f: number) =>
     window.scrollTo(0, fr * (document.documentElement.scrollHeight - window.innerHeight));
   }, f);
 
+/** Chapters and Reset live in the header menu, which closes itself after each choice. */
+async function menuItem(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  return page.locator('#journey-menu').getByRole('button', { name, exact: true });
+}
+
 async function open(page: Page, opts: { skipIntro?: boolean; width?: number } = {}) {
   const problems: string[] = [];
   page.on('console', (m) => {
@@ -44,10 +50,13 @@ async function open(page: Page, opts: { skipIntro?: boolean; width?: number } = 
     timeout: 20000,
   });
   if (opts.skipIntro !== false) {
-    await page.getByRole('button', { name: 'Skip intro' }).click();
-    await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0, {
-      timeout: 15000,
-    });
+    await page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ }).click();
+    await expect(page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ })).toHaveCount(
+      0,
+      {
+        timeout: 15000,
+      },
+    );
   }
   return problems;
 }
@@ -60,8 +69,11 @@ test('intro plays, can be skipped, and then Agilan waves at Welcome facing the c
   await expect(bubble(page)).toHaveCount(0); // no greeting until the intro is over
   await page.locator('canvas').screenshot({ path: 'test-results/screens/chapters-intro.png' });
 
-  await page.getByRole('button', { name: 'Skip intro' }).click();
-  await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0, { timeout: 15000 });
+  await page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ }).click();
+  await expect(page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ })).toHaveCount(
+    0,
+    { timeout: 15000 },
+  );
   await expect(state(page)).toHaveText(/wave|turn/, { timeout: 10000 });
   await expect(bubble(page)).toHaveText(en.chapters.welcome.dialogue);
   await expect(camera(page)).toHaveText('focus');
@@ -80,7 +92,7 @@ test('reduced motion: no intro, no skip button, the camera cuts straight to the 
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, { skipIntro: false });
-  await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ })).toHaveCount(0);
   await expect(camera(page)).not.toHaveText('intro');
   await expect(bubble(page)).toHaveText(en.chapters.welcome.dialogue);
 });
@@ -89,10 +101,7 @@ test('arriving at a chapter shows its line, talks, focuses the camera, and leavi
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Education' })
-    .click();
+  await (await menuItem(page, 'Education')).click();
   await expect(bubble(page)).toHaveText(en.chapters.education.dialogue, { timeout: 45000 });
   await expect(state(page)).toHaveText(/talk|turn/, { timeout: 10000 });
   await expect(camera(page)).toHaveText('focus');
@@ -122,7 +131,7 @@ test('the chapter panel is an accessible dialog: focus in, background inert, Tab
   await expect(dialog.getByRole('heading', { name: en.chapters.welcome.title })).toBeFocused();
   await expect(dialog).toContainText(en.profile.summary); // real content, from the shared sections
   expect(
-    await page.evaluate(() => document.querySelector('main > div')?.hasAttribute('inert')),
+    await page.evaluate(() => document.querySelector('main')?.parentElement?.hasAttribute('inert')),
   ).toBe(true);
 
   for (let i = 0; i < 6; i++) {
@@ -136,16 +145,13 @@ test('the chapter panel is an accessible dialog: focus in, background inert, Tab
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();
   expect(
-    await page.evaluate(() => document.querySelector('main > div')?.hasAttribute('inert')),
+    await page.evaluate(() => document.querySelector('main')?.parentElement?.hasAttribute('inert')),
   ).toBe(false);
 });
 
 test('chapters with no confirmed content say so honestly, and Close works', async ({ page }) => {
   await open(page);
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Projects' })
-    .click();
+  await (await menuItem(page, 'Projects')).click();
   // Wait for the Projects line itself: the avatar passes other chapters on the way, each with its own bubble.
   await expect(bubble(page)).toHaveText(en.chapters.projects.dialogue, { timeout: 90000 });
   await page.getByRole('button', { name: 'Open chapter' }).click();
@@ -165,7 +171,7 @@ test('a programmatic scroll away still closes the panel (safety net) and restore
   await scrollToFraction(page, 0.6);
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 60000 });
   expect(
-    await page.evaluate(() => document.querySelector('main > div')?.hasAttribute('inert')),
+    await page.evaluate(() => document.querySelector('main')?.parentElement?.hasAttribute('inert')),
   ).toBe(false);
 });
 
@@ -182,10 +188,7 @@ test('on a phone the panel is a bottom sheet that spans the width', async ({ pag
 test('free mode: interacting opens the panel and plays the greeting', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Free Exploration' }).click();
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Education' })
-    .click();
+  await (await menuItem(page, 'Education')).click();
   await expect(page.getByRole('button', { name: /Interact/ })).toBeVisible({ timeout: 45000 });
   await expect(state(page)).toHaveText('idle', { timeout: 15000 });
   await page.getByRole('button', { name: /Interact/ }).click();
@@ -292,8 +295,7 @@ test('chapters hold the avatar still for a stretch of scroll: slows into a chapt
   page,
 }) => {
   await open(page);
-  const nav = page.getByRole('navigation', { name: 'Chapters' });
-  await nav.getByRole('button', { name: 'Skills' }).click();
+  await (await menuItem(page, 'Skills')).click();
   await expect(bubble(page)).toHaveText(en.chapters.skills.dialogue, { timeout: 60000 });
   await expect(state(page)).toHaveText(/talk|turn/, { timeout: 10000 });
   const at = await pos(page);

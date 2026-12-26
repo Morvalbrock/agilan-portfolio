@@ -17,6 +17,12 @@ const scrollToFraction = (page: Page, f: number) =>
     window.scrollTo(0, fr * (document.documentElement.scrollHeight - window.innerHeight));
   }, f);
 
+/** Chapters and Reset live in the header menu, which closes itself after each choice. */
+async function menuItem(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  return page.locator('#journey-menu').getByRole('button', { name, exact: true });
+}
+
 async function open(page: Page) {
   const problems: string[] = [];
   page.on('console', (m) => {
@@ -50,7 +56,7 @@ async function maxJump(page: Page, samples: number) {
 
 async function goFree(page: Page) {
   // The intro camera is directed (no orbit, wide view); skip it so free mode starts from the follow camera.
-  const skip = page.getByRole('button', { name: 'Skip intro' });
+  const skip = page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ });
   if (await skip.count()) await skip.click().catch(() => {}); // it may have just finished on its own
   await expect(page.getByTestId('camera')).not.toHaveText('intro', { timeout: 10000 });
   await page.getByRole('button', { name: 'Free Exploration' }).click();
@@ -96,19 +102,13 @@ test('guided: clicking a chapter scrolls the page and the avatar arrives at its 
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Skills' })
-    .click();
+  await (await menuItem(page, 'Skills')).click();
   await expect.poll(() => scrollFraction(page), { timeout: 10000 }).toBeGreaterThan(0.3);
   await expect(page.getByTestId('chapter')).toHaveAttribute('data-id', 'skills', {
     timeout: 40000,
   });
   expect(dist(await pos(page), { x: 30, z: 6 })).toBeLessThan(2.5);
-  await expect(page.getByRole('button', { name: 'Skills' })).toHaveAttribute(
-    'aria-current',
-    'location',
-  );
+  await expect(await menuItem(page, 'Skills')).toHaveAttribute('aria-current', 'location');
 });
 
 test('guided: the page is never trapped (wheel and arrow keys scroll it natively)', async ({
@@ -164,10 +164,7 @@ test('free: WASD moves relative to the camera, Shift runs, and keys need focus',
   await goFree(page);
   const start = await pos(page);
 
-  await page
-    .getByRole('navigation')
-    .focus()
-    .catch(() => {});
+  await page.getByRole('button', { name: 'Menu', exact: true }).focus();
   await page.keyboard.down('KeyW'); // not focused on the stage: must do nothing
   await page.waitForTimeout(500);
   await page.keyboard.up('KeyW');
@@ -196,10 +193,7 @@ test('free: a chapter button walks the avatar there along the road, and E intera
 }) => {
   await open(page);
   await goFree(page);
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Education' })
-    .click();
+  await (await menuItem(page, 'Education')).click();
   await expect(page.getByTestId('state')).toHaveText(/walk|run/, { timeout: 5000 });
   await expect
     .poll(async () => dist(await pos(page), { x: 10, z: -8 }), { timeout: 45000 })
@@ -217,10 +211,7 @@ test('free: a chapter button walks the avatar there along the road, and E intera
 test('free: pressing a key cancels click-travel and the player takes over', async ({ page }) => {
   await open(page);
   await goFree(page);
-  await page
-    .getByRole('navigation', { name: 'Chapters' })
-    .getByRole('button', { name: 'Projects' })
-    .click();
+  await (await menuItem(page, 'Projects')).click();
   await expect(page.getByTestId('state')).toHaveText(/walk|run/, { timeout: 5000 });
   await page.getByRole('application').focus();
   await page.keyboard.down('KeyS'); // back toward the camera, away from the destination
@@ -253,6 +244,10 @@ test('free: clicking the ground walks there, ignoring camera drags', async ({ pa
 });
 
 test('free: the on-screen stick walks and re-centres on release', async ({ page }) => {
+  // The stick is offered only on touch devices; report one, and drive the pad with pointer events.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+  });
   await open(page);
   await goFree(page);
   const start = await pos(page);
@@ -275,7 +270,7 @@ test('reset returns the avatar to the start in both modes', async ({ page }) => 
   await open(page);
   await scrollToFraction(page, 0.3);
   await expect.poll(async () => (await pos(page)).x, { timeout: 40000 }).toBeGreaterThan(15);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await (await menuItem(page, 'Reset')).click();
   await expect
     .poll(async () => dist(await pos(page), { x: 0, z: 0 }), { timeout: 5000 })
     .toBeLessThan(0.5);
@@ -289,7 +284,7 @@ test('reset returns the avatar to the start in both modes', async ({ page }) => 
   await page.waitForTimeout(1500);
   await page.keyboard.up('KeyW');
   expect(dist(await pos(page), { x: 0, z: 0 })).toBeGreaterThan(1);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await (await menuItem(page, 'Reset')).click();
   await expect
     .poll(async () => dist(await pos(page), { x: 0, z: 0 }), { timeout: 5000 })
     .toBeLessThan(0.5);
@@ -332,7 +327,8 @@ test('guided: a touch swipe over the scene scrolls the page (nothing above the c
 
   // In free mode the page does not scroll and the controls own touch: orbiting must still work, once the
   // intro has finished (orbiting is off while the camera is directed).
-  await page.getByRole('button', { name: 'Skip intro' }).click();
+  const skip = page.getByRole('button', { name: /^(Skip intro|அறிமுகத்தைத் தவிர்)$/ });
+  if (await skip.count()) await skip.click({ timeout: 3000 }).catch(() => {}); // it may have just finished
   await expect(page.getByTestId('camera')).not.toHaveText('intro', { timeout: 10000 });
   await page.getByRole('button', { name: 'Free Exploration' }).click();
   await expect(page.getByTestId('mode')).toHaveText('free');
@@ -346,7 +342,7 @@ test('guided: a touch swipe over the scene scrolls the page (nothing above the c
 
 test('a Reset made earlier is not replayed when another 3D preview mounts', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await (await menuItem(page, 'Reset')).click();
   await expect(page.getByTestId('position')).toHaveAttribute('data-x', '0.00');
   // Same page (store survives): the character stage starts at z = -1 and must stay there.
   await page.evaluate(() => {

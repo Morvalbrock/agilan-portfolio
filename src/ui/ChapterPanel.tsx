@@ -74,7 +74,7 @@ export function ChapterPanel({ chapter, data, onClose }: Props) {
           trapTab(e, e.currentTarget);
         }
       }}
-      className="fixed inset-x-0 bottom-0 z-30 flex max-h-[65vh] flex-col rounded-t-3xl border border-line bg-cream shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-52 sm:max-h-none sm:w-[26rem] sm:rounded-3xl"
+      className="fixed inset-x-0 bottom-0 z-30 flex max-h-[65vh] flex-col rounded-t-3xl border border-line bg-cream shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-20 sm:max-h-none sm:w-[26rem] sm:rounded-3xl"
     >
       <div className="flex items-start justify-between gap-2 border-b border-line p-4">
         <h2

@@ -1,15 +1,22 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { MoveInput } from '../character/character.types';
+import { ControlTip } from '../components/hud/ControlGuide';
+import { JourneyHud } from '../components/hud/JourneyHud';
+import { MiniMap } from '../components/hud/MiniMap';
 import { ErrorBoundary } from '../components/loading/ErrorBoundary';
+import { LoadingScreen } from '../components/loading/LoadingScreen';
 import { WebGLFallback } from '../components/loading/WebGLFallback';
 import { ClickTravel } from '../controls/ClickTravel';
 import { VirtualJoystick } from '../controls/VirtualJoystick';
+import { useDocumentLanguage } from '../hooks/useDocumentLanguage';
 import { isEditableTarget, useKeyboardInput } from '../hooks/useKeyboard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useScrollProgress } from '../hooks/useScrollProgress';
+import { useTouchDevice } from '../hooks/useTouchDevice';
 import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { useTranslation } from '../i18n/useTranslation';
 import { publicData } from '../data';
+import { CHAPTER_LABEL } from '../journey/chapterLabels';
 import { Journey } from '../journey/Journey';
 import { ScrollMap } from '../journey/ScrollMap';
 import { useDialogue } from '../journey/useDialogue';
@@ -17,36 +24,25 @@ import { ChapterPanel } from '../ui/ChapterPanel';
 import { DialogueBubble } from '../ui/DialogueBubble';
 import { livePosition, useCharacterStore } from '../stores/useCharacterStore';
 import { useJourneyStore, type JourneyMode } from '../stores/useJourneyStore';
+import { useSettingsStore } from '../stores/useSettingsStore';
 import { START_YAW } from '../world/WorldScene';
-import { CHAPTER_IDS, type ChapterId } from '../types/world.types';
+import type { ChapterId } from '../types/world.types';
 
 const JourneyCanvas = lazy(() => import('../world/JourneyCanvas'));
 
 /** Page heights of scroll that map to the whole journey. */
 const SCROLL_SCREENS = 9;
 
-/** The welcome chapter hosts the profile summary, so it reuses the "About" label. */
-const CHAPTER_LABEL: Record<ChapterId, string> = {
-  welcome: 'sections.about',
-  education: 'sections.education',
-  career: 'sections.experience',
-  skills: 'sections.skills',
-  projects: 'sections.projects',
-  innovation: 'sections.innovation',
-  achievements: 'sections.achievements',
-  contact: 'sections.contact',
-};
-
 const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
 /**
- * Interim host for the journey (reachable at #journey-preview, not linked from the page): guided mode scrolls
- * the avatar along the path; free mode is keyboard, stick and click. The designed HUD, camera and dialogue
- * replace the controls here in Phases 8-9.
+ * The 3D journey screen (#journey): guided mode scrolls the avatar along the path; free mode is keyboard,
+ * stick and click. `debug` (#journey-preview) adds a diagnostic readout that the browser tests read.
  */
-export default function JourneyPreview() {
+export default function JourneyPreview({ debug = false }: { debug?: boolean }) {
   const supported = useWebGLSupport();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  useDocumentLanguage(language);
   const reduced = useReducedMotion();
   const mode = useJourneyStore((s) => s.mode);
   const active = useJourneyStore((s) => s.activeChapter);
@@ -57,6 +53,9 @@ export default function JourneyPreview() {
   const panel = useJourneyStore((s) => s.panelChapter);
   const introDone = useJourneyStore((s) => s.introDone);
   const cameraMode = useJourneyStore((s) => s.cameraMode);
+  const visited = useJourneyStore((s) => s.visited);
+  const guideSeen = useSettingsStore((s) => s.guideSeen);
+  const touch = useTouchDevice();
   useDialogue();
   const box = useRef<HTMLDivElement>(null);
 
@@ -163,169 +162,139 @@ export default function JourneyPreview() {
   if (!supported) return <WebGLFallback reason="unsupported" />;
 
   const here = mode === 'guided' ? active : near;
+  // Free mode does not publish path progress; the nearest point on the road stands in for it.
+  const shown = mode === 'guided' ? progress : journey.nearestProgress(x, z);
   const btn =
     'min-h-11 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2';
 
   return (
-    <main>
+    <>
       <div inert={panel !== null}>
-        <div
-          ref={box}
-          tabIndex={0}
-          role="application"
-          aria-label={
-            mode === 'guided'
-              ? '3D journey. Scroll the page to move along the path.'
-              : '3D journey, free exploration. Use WASD or arrow keys to walk, Shift to run, E to interact.'
-          }
-          className="fixed inset-0 outline-offset-[-4px]"
-        >
-          <ErrorBoundary fallback={<WebGLFallback reason="error" />}>
-            <Suspense fallback={<p className="p-6">…</p>}>
-              <JourneyCanvas inputs={inputs} />
-            </Suspense>
-          </ErrorBoundary>
-        </div>
-
-        {/* The scroll track exists only in guided mode; the page scrolls natively and is never trapped. */}
-        <div
-          aria-hidden="true"
-          style={{ height: mode === 'guided' ? `${SCROLL_SCREENS * 100}vh` : 0 }}
+        <JourneyHud
+          here={here}
+          progress={shown}
+          visited={visited.length}
+          resume={publicData.contact.resume}
+          onChapter={goToChapter}
+          onMode={setMode}
+          onReset={reset}
         />
-
-        <div className="fixed left-3 top-3 z-10 flex max-h-[calc(100vh-1.5rem)] w-56 flex-col gap-2 overflow-y-auto">
-          <a
-            href="#top"
-            className={`${btn} inline-flex items-center justify-center bg-cream text-forest`}
-          >
-            {t('ui.traditional')}
-          </a>
+        <main>
           <div
-            role="group"
-            aria-label="Mode"
-            className="flex flex-col gap-1 rounded-3xl bg-cream p-1"
+            ref={box}
+            tabIndex={0}
+            role="application"
+            aria-label={t(mode === 'guided' ? 'ui.stageGuided' : 'ui.stageFree')}
+            className="fixed inset-0 outline-offset-[-4px]"
           >
-            {(['guided', 'free'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                onClick={() => setMode(m)}
-                className={`${btn} w-full px-2 ${mode === m ? 'bg-forest text-cream' : 'text-forest'}`}
-              >
-                {t(`ui.${m}`)}
-              </button>
-            ))}
+            <ErrorBoundary fallback={<WebGLFallback reason="error" />}>
+              <Suspense fallback={<LoadingScreen />}>
+                <JourneyCanvas inputs={inputs} />
+              </Suspense>
+            </ErrorBoundary>
           </div>
-          <button type="button" onClick={reset} className={`${btn} bg-cream text-forest`}>
-            {t('ui.reset')}
-          </button>
-          <details className="rounded-2xl bg-cream px-3 py-2 text-sm text-ink">
-            <summary className="min-h-8 cursor-pointer font-medium">{t('ui.help')}</summary>
-            <p className="pb-1 pt-2">
-              Guided: scroll the page to walk the journey. Free: WASD or arrow keys (Shift to run),
-              the on-screen stick, or click the ground. Click the scene first so it has keyboard
-              focus. E interacts near a destination.
-            </p>
-          </details>
-          <nav aria-label="Chapters" className="flex flex-col gap-1 rounded-2xl bg-cream p-2">
-            {CHAPTER_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => goToChapter(id)}
-                aria-current={here === id ? 'location' : undefined}
-                className={`${btn} text-left ${here === id ? 'bg-forest text-cream' : 'text-forest'}`}
-              >
-                {t(CHAPTER_LABEL[id])}
-              </button>
-            ))}
-          </nav>
-        </div>
 
-        <dl
-          className="fixed right-3 top-3 z-10 flex flex-col gap-1 rounded-2xl bg-cream px-3 py-2 text-sm"
-          aria-live="off"
-        >
-          <div>
-            <dt className="inline text-muted">Mode </dt>
-            <dd className="inline font-semibold" data-testid="mode">
-              {mode}
-            </dd>
-          </div>
-          <div>
-            <dt className="inline text-muted">Chapter </dt>
-            <dd className="inline font-semibold" data-testid="chapter" data-id={here ?? ''}>
-              {here ? t(CHAPTER_LABEL[here]) : '—'}
-            </dd>
-          </div>
-          <div>
-            <dt className="inline text-muted">Progress </dt>
-            <dd
-              className="inline font-mono"
-              data-testid="progress"
-              data-value={progress.toFixed(3)}
-            >
-              {Math.round(progress * 100)}%
-            </dd>
-          </div>
-          <div>
-            <dt className="inline text-muted">State </dt>
-            <dd className="inline font-semibold" data-testid="state" data-yaw={yaw.toFixed(3)}>
-              {state}
-            </dd>
-          </div>
-          <div>
-            <dt className="inline text-muted">Camera </dt>
-            <dd className="inline font-semibold" data-testid="camera">
-              {cameraMode}
-            </dd>
-          </div>
-          <div>
-            <dt className="inline text-muted">Position </dt>
-            <dd
-              className="inline font-mono"
-              data-testid="position"
-              data-x={x.toFixed(2)}
-              data-z={z.toFixed(2)}
-            >
-              {x.toFixed(1)}, {z.toFixed(1)}
-            </dd>
-          </div>
-        </dl>
+          {/* The scroll track exists only in guided mode; the page scrolls natively and is never trapped. */}
+          <div
+            aria-hidden="true"
+            style={{ height: mode === 'guided' ? `${SCROLL_SCREENS * 100}vh` : 0 }}
+          />
 
-        {!introDone && (
-          <button
-            type="button"
-            onClick={() => useJourneyStore.getState().skipIntro()}
-            className={`${btn} fixed bottom-4 left-1/2 z-20 -translate-x-1/2 bg-forest text-cream`}
-          >
-            Skip intro
-          </button>
-        )}
-        <DialogueBubble
-          chapter={dialogue}
-          onOpen={(c) => useJourneyStore.getState().openPanel(c)}
-        />
-
-        {mode === 'free' && (
-          <div className="fixed bottom-4 right-4 z-10">
-            <VirtualJoystick
-              onInput={(v) => {
-                joystick.current = v;
-              }}
+          <MiniMap journey={journey} here={here} visited={visited} x={x} z={z} yaw={yaw} />
+          {introDone && !guideSeen && (
+            <ControlTip
+              mode={mode}
+              touch={touch}
+              onDismiss={() => useSettingsStore.getState().dismissGuide()}
             />
-          </div>
-        )}
-        {mode === 'free' && near && (
-          <button
-            type="button"
-            onClick={interact}
-            className={`${btn} fixed bottom-36 right-4 z-10 bg-forest text-cream`}
-          >
-            Interact (E) · {t(CHAPTER_LABEL[near])}
-          </button>
-        )}
+          )}
+
+          {debug && (
+            <dl
+              className="pointer-events-none fixed bottom-1 left-1 z-0 flex flex-col rounded-lg bg-cream/80 px-2 py-1 text-xs"
+              aria-live="off"
+            >
+              <div>
+                <dt className="inline text-muted">Mode </dt>
+                <dd className="inline font-semibold" data-testid="mode">
+                  {mode}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline text-muted">Chapter </dt>
+                <dd className="inline font-semibold" data-testid="chapter" data-id={here ?? ''}>
+                  {here ? t(CHAPTER_LABEL[here]) : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline text-muted">Progress </dt>
+                <dd
+                  className="inline font-mono"
+                  data-testid="progress"
+                  data-value={progress.toFixed(3)}
+                >
+                  {Math.round(progress * 100)}%
+                </dd>
+              </div>
+              <div>
+                <dt className="inline text-muted">State </dt>
+                <dd className="inline font-semibold" data-testid="state" data-yaw={yaw.toFixed(3)}>
+                  {state}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline text-muted">Camera </dt>
+                <dd className="inline font-semibold" data-testid="camera">
+                  {cameraMode}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline text-muted">Position </dt>
+                <dd
+                  className="inline font-mono"
+                  data-testid="position"
+                  data-x={x.toFixed(2)}
+                  data-z={z.toFixed(2)}
+                >
+                  {x.toFixed(1)}, {z.toFixed(1)}
+                </dd>
+              </div>
+            </dl>
+          )}
+
+          {!introDone && (
+            <button
+              type="button"
+              onClick={() => useJourneyStore.getState().skipIntro()}
+              className={`${btn} fixed bottom-4 left-1/2 z-20 -translate-x-1/2 bg-forest text-cream`}
+            >
+              {t('ui.skipIntro')}
+            </button>
+          )}
+          <DialogueBubble
+            chapter={dialogue}
+            onOpen={(c) => useJourneyStore.getState().openPanel(c)}
+          />
+
+          {mode === 'free' && touch && (
+            <div className="fixed bottom-4 right-4 z-10">
+              <VirtualJoystick
+                onInput={(v) => {
+                  joystick.current = v;
+                }}
+              />
+            </div>
+          )}
+          {mode === 'free' && near && (
+            <button
+              type="button"
+              onClick={interact}
+              className={`${btn} fixed right-4 z-10 bg-forest text-cream ${touch ? 'bottom-36' : 'bottom-4'}`}
+            >
+              {t('ui.interact')} (E) · {t(CHAPTER_LABEL[near])}
+            </button>
+          )}
+        </main>
       </div>
       {panel && (
         <ChapterPanel
@@ -334,6 +303,6 @@ export default function JourneyPreview() {
           onClose={() => useJourneyStore.getState().closePanel()}
         />
       )}
-    </main>
+    </>
   );
 }

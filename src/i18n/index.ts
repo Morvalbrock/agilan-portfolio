@@ -3,9 +3,9 @@ import ta from './locales/ta.json';
 
 export type Language = 'en' | 'ta';
 
-export const LANGUAGES: { code: Language; label: string }[] = [
-  { code: 'en', label: 'English' },
-  { code: 'ta', label: 'தமிழ்' },
+export const LANGUAGES: { code: Language; label: string; short: string }[] = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'ta', label: 'தமிழ்', short: 'த' },
 ];
 
 export const DEFAULT_LANGUAGE: Language = 'en';
