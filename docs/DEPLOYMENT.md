@@ -1,6 +1,7 @@
 # GitHub Pages deployment
 
-Deployment is manual and has **not** been done. Do not publish without the owner's explicit approval.
+The site is published at https://morvalbrock.github.io/agilan-portfolio/ and redeploys automatically on
+every push to `main` (the workflow can also be run by hand). Everything pushed to `main` becomes public.
 
 ## Before publishing
 

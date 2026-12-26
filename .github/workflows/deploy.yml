@@ -1,6 +1,9 @@
 name: Deploy Portfolio
-# Manual only. Run it from the Actions tab after the content has been approved for publication.
+# Deploys on every push to main, and can also be run by hand from the Actions tab.
+# Everything pushed to main becomes public, so only push content that is approved for publication.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
