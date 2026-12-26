@@ -7,7 +7,7 @@ Check off only after implementation and verification.
 - [x] Phase 4 — Traditional HTML portfolio, responsive design system, accessible UI and fallback.
 - [x] Phase 5 — Procedural world with eight landmarks, terrain, roads, lighting, colliders and world bounds.
 - [x] Phase 6 — Procedural Agilan avatar, pivots, character controller and eight animation states; model adapter.
-- [ ] Phase 7 — Arc-length guided scroll and checkpoint system; free exploration, keyboard, touch, collision, reset, click travel.
+- [x] Phase 7 — Arc-length guided scroll and checkpoint system; free exploration, keyboard, touch, collision, reset, click travel. (host at #journey-preview; interim controls and camera, replaced in Phases 8-9)
 - [ ] Phase 8 — Cinematic/follow/focus camera, dialogue, chapter panels and project interaction.
 - [ ] Phase 9 — Mini-map and HUD, bilingual UI, adaptive mobile, accessibility, reduced motion and fallback.
 - [ ] Phase 10 — Asset optimization, performance profiling, SEO and public-content review.

@@ -1,0 +1,157 @@
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Vector3 } from 'three';
+import { FollowOrbit } from '../camera/FollowOrbit';
+import { Character } from '../character/Character';
+import type { DrivenPose } from '../character/CharacterController';
+import type { MoveInput } from '../character/character.types';
+import { ClickToMove } from '../controls/ClickToMove';
+import type { ClickTravel } from '../controls/ClickTravel';
+import { cameraRelative } from '../controls/inputMath';
+import { detectQuality, performanceConfig } from '../config/performance.config';
+import type { Journey } from '../journey/Journey';
+import { GuidedFollower } from '../journey/GuidedFollower';
+import { ProximityTracker } from '../journey/ProximityTracker';
+import { livePosition, useCharacterStore } from '../stores/useCharacterStore';
+import { useJourneyStore } from '../stores/useJourneyStore';
+import { buildWorldLayout } from './worldLayout';
+import { START_YAW, WorldScene } from './WorldScene';
+import type { Quality } from '../types/world.types';
+
+const IDLE: MoveInput = { x: 0, z: 0, run: false };
+/** Guided: a chapter is "active" within this arc distance of its checkpoint, and stays until beyond the exit. */
+const ACTIVE_ENTER = 2.5;
+const ACTIVE_EXIT = 4.5;
+/** Free: a destination can be interacted with within this ground distance. */
+const NEAR_ENTER = 6;
+const NEAR_EXIT = 8;
+const PROGRESS_PUBLISH_MS = 100;
+
+export interface JourneyInputs {
+  journey: Journey;
+  /** Page scroll progress 0..1 (guided mode). */
+  scroll: RefObject<number>;
+  keyboard: RefObject<MoveInput>;
+  joystick: RefObject<MoveInput>;
+  travel: ClickTravel;
+}
+
+function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyInputs }) {
+  const { journey, scroll, keyboard, joystick, travel } = inputs;
+  const layout = useMemo(() => buildWorldLayout(quality), [quality]);
+  const follower = useMemo(() => new GuidedFollower(journey), [journey]);
+  const active = useRef(new ProximityTracker(ACTIVE_ENTER, ACTIVE_EXIT));
+  const near = useRef(new ProximityTracker(NEAR_ENTER, NEAR_EXIT));
+  const input = useRef<MoveInput>(IDLE);
+  const lastMode = useRef(useJourneyStore.getState().mode);
+  const lastTeleport = useRef(0);
+  const lastPublish = useRef(0);
+  const forward = useRef(new Vector3());
+  const camera = useThree((s) => s.camera);
+  const getState = useThree((s) => s.get);
+  const mode = useJourneyStore((s) => s.mode);
+
+  // In guided mode the page scrolls: let vertical touch drags scroll it instead of orbiting the camera.
+  useEffect(() => {
+    getState().gl.domElement.style.touchAction = mode === 'guided' ? 'pan-y' : 'none';
+  }, [getState, mode]);
+
+  // Input ownership. Runs before the controller (priority -1). In free mode a manual key/stick always
+  // beats click-travel (and cancels it); in guided mode scroll owns the avatar and input is ignored.
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const { mode, setNearChapter, setActiveChapter } = useJourneyStore.getState();
+    if (mode !== lastMode.current) {
+      lastMode.current = mode;
+      active.current.reset();
+      near.current.reset();
+      travel.cancel();
+    }
+    if (mode !== 'free') {
+      input.current = IDLE;
+      return;
+    }
+    const k = keyboard.current;
+    const j = joystick.current;
+    const manual = k.x || k.z ? k : j.x || j.z ? j : null;
+    if (manual) {
+      travel.cancel();
+      camera.getWorldDirection(forward.current);
+      input.current = cameraRelative(manual, forward.current.x, forward.current.z);
+    } else if (travel.active) {
+      input.current = travel.update(dt, livePosition.x, livePosition.z);
+    } else {
+      input.current = IDLE;
+    }
+    const d = journey.checkpoints.map((c) =>
+      Math.hypot(c.position.x - livePosition.x, c.position.z - livePosition.z),
+    );
+    const i = near.current.update(d);
+    const id = i < 0 ? null : (journey.checkpoints[i]?.id ?? null);
+    if (id !== useJourneyStore.getState().nearChapter) setNearChapter(id);
+    if (useJourneyStore.getState().activeChapter !== null) setActiveChapter(null);
+  }, -1);
+
+  // Guided driver, called by the controller each frame.
+  const driver = useCallback(
+    (dt: number, pos: { x: number; z: number }): DrivenPose | null => {
+      const st = useJourneyStore.getState();
+      const tp = useCharacterStore.getState().teleportRequest;
+      if (tp && tp.nonce !== lastTeleport.current) {
+        lastTeleport.current = tp.nonce;
+        follower.disengage(); // placed instantly: re-engage from the new spot
+        active.current.reset();
+      }
+      if (st.mode !== 'guided') {
+        follower.disengage();
+        return null;
+      }
+      const pose = follower.update(dt, scroll.current, pos);
+      const arc = journey.checkpointProgress.map(
+        (p) => Math.abs(p - pose.progress) * journey.length,
+      );
+      const i = active.current.update(arc);
+      const id = i < 0 ? null : (journey.checkpoints[i]?.id ?? null);
+      if (id !== st.activeChapter) st.setActiveChapter(id);
+      const now = performance.now();
+      if (now - lastPublish.current > PROGRESS_PUBLISH_MS) {
+        lastPublish.current = now;
+        st.setProgress(pose.progress);
+      }
+      return pose;
+    },
+    [follower, journey, scroll],
+  );
+
+  return (
+    <>
+      <WorldScene quality={quality} layout={layout}>
+        <Character
+          player
+          input={input}
+          driver={driver}
+          collision={layout.collision}
+          position={[0, 0]}
+          yaw={START_YAW}
+        />
+      </WorldScene>
+      <ClickToMove travel={travel} collision={layout.collision} />
+      <FollowOrbit target={[0, 1, 0]} minDistance={5} maxDistance={45} enabled={mode === 'free'} />
+    </>
+  );
+}
+
+/** The 3D world with the player wired to scroll (guided) and to keyboard / stick / click (free). */
+export default function JourneyCanvas({ inputs }: { inputs: JourneyInputs }) {
+  const quality = useMemo(() => detectQuality(), []);
+  return (
+    <Canvas
+      shadows
+      dpr={[1, performanceConfig.maxDpr[quality]]}
+      camera={{ position: [-9, 8, 9], fov: 45, near: 0.5, far: 400 }}
+      gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
+    >
+      <JourneyWorld quality={quality} inputs={inputs} />
+    </Canvas>
+  );
+}

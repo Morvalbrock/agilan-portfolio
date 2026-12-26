@@ -4,6 +4,7 @@ import { TraditionalPortfolio } from '../traditional/TraditionalPortfolio';
 
 const WorldPreview = lazy(() => import('./WorldPreview'));
 const CharacterPreview = lazy(() => import('./CharacterPreview'));
+const JourneyPreview = lazy(() => import('./JourneyPreview'));
 
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
@@ -28,6 +29,13 @@ export function PortfolioMode() {
     return (
       <Suspense fallback={null}>
         <CharacterPreview />
+      </Suspense>
+    );
+  }
+  if (hash === '#journey-preview') {
+    return (
+      <Suspense fallback={null}>
+        <JourneyPreview />
       </Suspense>
     );
   }

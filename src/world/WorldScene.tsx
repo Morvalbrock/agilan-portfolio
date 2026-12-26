@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { Quality } from '../types/world.types';
 import { AchievementPark } from './destinations/AchievementPark';
 import { AIInnovationHub } from './destinations/AIInnovationHub';
@@ -15,10 +15,21 @@ import { Sky } from './environment/Sky';
 import { Terrain } from './environment/Terrain';
 import { Trees } from './environment/Trees';
 import { Character } from '../character/Character';
-import { buildWorldLayout } from './worldLayout';
+import { buildWorldLayout, type WorldLayout } from './worldLayout';
 
-export function WorldScene({ quality }: { quality: Quality }) {
-  const layout = useMemo(() => buildWorldLayout(quality), [quality]);
+/** Facing yaw at the start: toward the second checkpoint. */
+export const START_YAW = Math.atan2(10, -8);
+
+interface Props {
+  quality: Quality;
+  /** Pass a prebuilt layout when the caller also needs its colliders. */
+  layout?: WorldLayout;
+  /** Replaces the default waving avatar (e.g. the player). */
+  children?: ReactNode;
+}
+
+export function WorldScene({ quality, layout: given, children }: Props) {
+  const layout = useMemo(() => given ?? buildWorldLayout(quality), [given, quality]);
   return (
     <>
       <Sky />
@@ -33,7 +44,7 @@ export function WorldScene({ quality }: { quality: Quality }) {
       <AIInnovationHub />
       <AchievementPark />
       <ContactStation />
-      <Character position={[0, 0]} yaw={Math.atan2(10, -8)} initialGesture="wave" />
+      {children ?? <Character position={[0, 0]} yaw={START_YAW} initialGesture="wave" />}
       <Trees trees={layout.trees} />
       <EnvironmentProps
         lights={layout.lights}

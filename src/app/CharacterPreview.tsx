@@ -1,6 +1,6 @@
-import { useMemo, useRef, type ComponentRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { useMemo, useRef } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { FollowOrbit } from '../camera/FollowOrbit';
 import { Character } from '../character/Character';
 import { GESTURES, type Gesture } from '../character/character.types';
 import { useKeyboardInput } from '../hooks/useKeyboard';
@@ -15,35 +15,6 @@ const COLLIDERS: Collider[] = [
   { kind: 'circle', cx: -3, cz: -2, r: 0.6 },
 ];
 const START: [number, number] = [0, -1];
-
-/** Camera orbit target glides after the character; the orbit offset is preserved. */
-function FollowTarget() {
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
-  useFrame(({ camera }, dt) => {
-    const c = controls.current;
-    if (!c) return;
-    const { x, z } = useCharacterStore.getState();
-    const k = 1 - Math.exp(-6 * Math.min(dt, 0.05));
-    const dx = (x - c.target.x) * k;
-    const dz = (z - c.target.z) * k;
-    c.target.x += dx;
-    c.target.z += dz;
-    camera.position.x += dx;
-    camera.position.z += dz;
-    c.update();
-  });
-  return (
-    <OrbitControls
-      ref={controls}
-      makeDefault
-      target={[0, 1, -1]}
-      enablePan={false}
-      minDistance={2.5}
-      maxDistance={14}
-      maxPolarAngle={Math.PI / 2.05}
-    />
-  );
-}
 
 function Seat() {
   const sitting = useCharacterStore((s) => s.state === 'sit');
@@ -90,7 +61,7 @@ function Stage({ input }: { input: ReturnType<typeof useKeyboardInput> }) {
         position={START}
       />
       <Seat />
-      <FollowTarget />
+      <FollowOrbit target={[0, 1, -1]} minDistance={2.5} maxDistance={14} />
     </>
   );
 }
