@@ -1,0 +1,1 @@
+Only approved public assets belong here. The photo and character sheet are private modeling references in reference-assets and must not be deployed. The folders are placeholders for future optimized GLB, textures, images, fonts and approved resume. No actual rigged model or resume is included.

@@ -1,0 +1,22 @@
+# Implementation plan
+Check off only after implementation and verification.
+
+- [ ] Phase 1 — Review reference, private images, scope, missing biography and approvals; prepare plan.
+- [ ] Phase 2 — Initialize Vite strict TS, dependency lock, lint, typecheck, scripts, architecture and data validation.
+- [ ] Phase 3 — Approved public data pipeline, site metadata, English/Tamil translations.
+- [ ] Phase 4 — Traditional HTML portfolio, responsive design system, accessible UI and fallback.
+- [ ] Phase 5 — Procedural world with eight landmarks, terrain, roads, lighting, colliders and world bounds.
+- [ ] Phase 6 — Procedural Agilan avatar, pivots, character controller and eight animation states; model adapter.
+- [ ] Phase 7 — Arc-length guided scroll and checkpoint system; free exploration, keyboard, touch, collision, reset, click travel.
+- [ ] Phase 8 — Cinematic/follow/focus camera, dialogue, chapter panels and project interaction.
+- [ ] Phase 9 — Mini-map and HUD, bilingual UI, adaptive mobile, accessibility, reduced motion and fallback.
+- [ ] Phase 10 — Asset optimization, performance profiling, SEO and public-content review.
+- [ ] Phase 11 — Unit/integration/e2e tests, screenshots, console checks, responsive and accessibility verification.
+- [ ] Phase 12 — GitHub Pages subpath test, deployment review, README and handover; publish only after explicit approval.
+
+Estimated planning baseline: 13 development days for an initial polished procedural version; custom character/GLB or complex animation may take longer. Do not treat estimate as guaranteed.
+
+## Milestone exit gates
+MVP: all chapters accessible with procedural 3D and traditional mode.
+Polish: dialogue, animation, camera, mobile controls, i18n and responsive UI.
+Release: verified build/test, approved public information, asset attribution, GitHub Pages deployment approval.

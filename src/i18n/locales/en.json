@@ -1,0 +1,48 @@
+{
+  "chapters": {
+    "welcome": {
+      "title": "Welcome Home",
+      "dialogue": "Hey! I’m Agilan. Come with me and explore my journey."
+    },
+    "education": {
+      "title": "Education Street",
+      "dialogue": "This is where my interest in technology began."
+    },
+    "career": {
+      "title": "Career Avenue",
+      "dialogue": "Here is where I turned my interest in coding into a professional career."
+    },
+    "skills": {
+      "title": "Skills Laboratory",
+      "dialogue": "These are the tools I use to solve problems."
+    },
+    "projects": {
+      "title": "Project City",
+      "dialogue": "Every project taught me something new."
+    },
+    "innovation": {
+      "title": "AI Innovation Hub",
+      "dialogue": "I’m exploring AI-driven software development."
+    },
+    "achievements": {
+      "title": "Achievement Park",
+      "dialogue": "Let me share the milestones of my journey."
+    },
+    "contact": {
+      "title": "Contact Station",
+      "dialogue": "Thanks for exploring my world. Let’s build something meaningful together."
+    }
+  },
+  "ui": {
+    "start": "Start My Journey",
+    "traditional": "Traditional Portfolio",
+    "guided": "Guided Story",
+    "free": "Free Exploration",
+    "help": "Help",
+    "resume": "Resume",
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "reset": "Reset"
+  }
+}

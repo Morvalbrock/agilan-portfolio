@@ -1,0 +1,70 @@
+{
+  "unit": "world units",
+  "upAxis": "Y",
+  "checkpoints": [
+    {
+      "id": "welcome",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "education",
+      "position": [
+        10,
+        0,
+        -8
+      ]
+    },
+    {
+      "id": "career",
+      "position": [
+        22,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": "skills",
+      "position": [
+        30,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "projects",
+      "position": [
+        42,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "innovation",
+      "position": [
+        52,
+        0,
+        -9
+      ]
+    },
+    {
+      "id": "achievements",
+      "position": [
+        63,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "contact",
+      "position": [
+        72,
+        0,
+        5
+      ]
+    }
+  ]
+}

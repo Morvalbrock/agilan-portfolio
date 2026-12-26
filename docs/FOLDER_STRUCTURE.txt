@@ -1,0 +1,40 @@
+agilan-portfolio/
+  .github/workflows/ci.yml, deploy.yml
+  reference-assets/character/agilan-original-photo.webp, agilan-character-sheet.png
+  public/assets/{models/{character,buildings,nature,props},textures,images/{profile,projects,achievements},audio,fonts,documents}
+  public/{favicon.svg,robots.txt,sitemap.xml} [implement]
+  src/
+    app/ App.tsx, AppProviders.tsx, PortfolioMode.tsx
+    world/ WorldCanvas.tsx, WorldScene.tsx
+      environment/ Terrain.tsx, Road.tsx, Lighting.tsx, Sky.tsx, Trees.tsx, EnvironmentProps.tsx
+      destinations/ WelcomeHome.tsx, EducationStreet.tsx, CareerAvenue.tsx, SkillsLab.tsx, ProjectCity.tsx, AIInnovationHub.tsx, AchievementPark.tsx, ContactStation.tsx
+      physics/ CollisionManager.ts, WorldBoundaries.ts
+    character/ Character.tsx, CharacterModel.tsx, ProceduralCharacter.tsx, CharacterController.tsx, AnimationController.ts, CharacterStateMachine.ts, character.types.ts
+    camera/ CameraController.tsx, FollowCamera.tsx, CinematicCamera.tsx, camera.config.ts
+    journey/ JourneyController.tsx, ScrollController.tsx, JourneyPath.ts, CheckpointManager.ts, DialogueManager.tsx, journey.config.ts
+    controls/ KeyboardControls.tsx, TouchControls.tsx, VirtualJoystick.tsx, ClickToMove.tsx
+    components/
+      layout/ Header.tsx, Navigation.tsx, Footer.tsx
+      hud/ MiniMap.tsx, JourneyProgress.tsx, ChapterIndicator.tsx, ModeSwitcher.tsx, ControlGuide.tsx
+      dialogue/ DialogueBubble.tsx, TypewriterText.tsx
+      panels/ AboutPanel.tsx, EducationPanel.tsx, ExperiencePanel.tsx, SkillsPanel.tsx, ProjectsPanel.tsx, InnovationPanel.tsx, AchievementsPanel.tsx, ContactPanel.tsx
+      common/ Button.tsx, Modal.tsx, BottomSheet.tsx, Tooltip.tsx
+      loading/ LoadingScreen.tsx, WebGLFallback.tsx
+    traditional/ TraditionalPortfolio.tsx
+      sections/ HeroSection.tsx, AboutSection.tsx, EducationSection.tsx, ExperienceSection.tsx, SkillsSection.tsx, ProjectsSection.tsx, InnovationSection.tsx, AchievementsSection.tsx, ContactSection.tsx
+    data/ public.json, draft/{profile,education,experience,skills,projects,achievements}.json
+    stores/ useCharacterStore.ts, useJourneyStore.ts, useUIStore.ts, useSettingsStore.ts
+    hooks/ useScrollProgress.ts, useDevicePerformance.ts, useReducedMotion.ts, useKeyboard.ts, useWebGLSupport.ts
+    i18n/ index.ts, locales/{en,ta}.json
+    config/ site.config.ts, world.config.json, performance.config.ts, asset.config.ts
+    utils/ assetPath.ts, math.ts, movement.ts, device.ts
+    types/ portfolio.types.ts, world.types.ts, journey.types.ts
+    styles/ globals.css, tokens.css, animations.css
+    main.tsx, vite-env.d.ts
+  tests/ unit/, integration/, e2e/, setup.ts
+  docs/ MASTER_PROMPT.md, ARCHITECTURE.md, WORLD_DESIGN.md, DESIGN_SYSTEM.md, IMPLEMENTATION_PLAN.md, TESTING.md, TEST_REPORT.md, ASSET_ATTRIBUTION.md, CONTENT_EDITING.md, DEPLOYMENT.md, KNOWN_LIMITATIONS.md, FOLDER_STRUCTURE.txt
+  templates/ vite.config.ts, .env.example
+  AGENTS.md, START_HERE.md, README.md, .gitignore
+  package.json, package-lock.json, vite.config.ts, tsconfig.json, eslint.config.js, playwright.config.ts, vitest.config.ts, index.html, .env.example [initialize during implementation]
+
+Files listed in source layout but not supplied are planned implementation files. Empty directories use .gitkeep. Do not substitute placeholder source files for functional code.
