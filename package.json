@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:ci": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:dist": "node scripts/audit-dist.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

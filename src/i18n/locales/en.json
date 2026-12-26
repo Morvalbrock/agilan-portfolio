@@ -43,6 +43,56 @@
     "close": "Close",
     "next": "Next",
     "previous": "Previous",
-    "reset": "Reset"
+    "reset": "Reset",
+    "language": "Language",
+    "skipToContent": "Skip to main content",
+    "openChapter": "Open chapter",
+    "backToTop": "Back to top",
+    "viewProfile": "Profile",
+    "email": "Email",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "downloadResume": "Download resume"
+  },
+  "hero": {
+    "greeting": "Hello, I’m Agilan.",
+    "subtitle": "I build digital experiences, solve real-world problems and explore the future of AI-driven software development."
+  },
+  "profile": {
+    "headline": "Flutter Developer | Mobile Application Developer | AI-Driven Software Engineering Enthusiast",
+    "location": "Tamil Nadu, India",
+    "summary": "I build mobile applications, enterprise solutions and AI-driven software delivery workflows."
+  },
+  "sections": {
+    "about": "About",
+    "education": "Education",
+    "experience": "Experience",
+    "skills": "Skills",
+    "projects": "Projects",
+    "innovation": "AI Innovation",
+    "achievements": "Achievements",
+    "contact": "Contact"
+  },
+  "skillGroups": {
+    "professional": "Professional experience",
+    "learning": "Currently learning"
+  },
+  "empty": {
+    "unconfirmed": "Details for this section will be published once they are confirmed.",
+    "noContact": "Public contact details have not been published yet."
+  },
+  "innovation": {
+    "intro": "Exploring approval-driven, AI-assisted software delivery. The flow below is a concept outline, not a record of delivered features.",
+    "steps": [
+      "Requirements",
+      "BRD",
+      "FRD",
+      "SRS",
+      "Architecture",
+      "Development",
+      "QA",
+      "UAT",
+      "Deployment"
+    ]
   }
 }

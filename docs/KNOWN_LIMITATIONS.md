@@ -12,3 +12,8 @@
 - Git Bash rewrites `/agilan-portfolio/` env values into Windows paths. Build sub-path tests must set `MSYS_NO_PATHCONV=1` (or use PowerShell). CI on Linux is unaffected.
 - Commit identity for this repo is the GitHub noreply address of the personal account, set locally.
 - Company-repo findings live only in the gitignored `src/data/draft/repo-findings.json`; nothing from them is public.
+- Phase 3: `src/data/public.json` holds only the profile text from the project brief. Education, experience, skills, projects, achievements and contact are intentionally empty until the owner confirms them; the UI shows a truthful "not yet published" state.
+- Phase 3: there is no draft-to-public generator. Records are promoted by hand into `public.json`, and `src/data/validatePublic.ts` (run by `npm run test:ci`) rejects unknown keys such as `approved`/`confidential`, nulls, non-https links and unsafe paths.
+- Phase 3: Tamil strings were written by the assistant and have NOT been reviewed by a Tamil speaker. They need owner review before release. Profile text exists in both `public.json` (English source) and `ta.json`/`en.json` under `profile.*`; keep them in sync when editing.
+- Phase 3: `npm run audit:dist` compares the build against draft strings, which exist only locally (gitignored). On a clean clone or in CI the draft check is vacuous; it still flags reference-asset files. The check is weak until the app imports data (Phase 4).
+- Phase 3: no canonical/Open Graph URL is emitted because the public site URL is unknown (`VITE_PUBLIC_SITE_URL` unset).

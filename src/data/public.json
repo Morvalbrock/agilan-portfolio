@@ -1,14 +1,14 @@
 {
   "profile": {
-    "displayName": "Agilan",
-    "headline": "Developer portfolio",
-    "summary": "Explore my journey through an interactive miniature world."
+    "displayName": "Agilan S.",
+    "headline": "Flutter Developer | Mobile Application Developer | AI-Driven Software Engineering Enthusiast",
+    "location": "Tamil Nadu, India",
+    "summary": "I build mobile applications, enterprise solutions and AI-driven software delivery workflows."
   },
   "education": [],
   "experience": [],
-  "skills": [],
+  "skills": { "professional": [], "learning": [] },
   "projects": [],
   "achievements": [],
-  "contact": {},
-  "note": "Safe placeholder data. Replace only after user approval."
+  "contact": {}
 }
