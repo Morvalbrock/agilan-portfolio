@@ -57,8 +57,9 @@ export function useCharacterController(opts: ControllerOptions) {
   const machine = useRef(new CharacterStateMachine());
   const vel = useRef({ x: 0, z: 0 });
   const pos = useRef({ x: opts.start.x, z: opts.start.z });
-  const lastNonce = useRef(0);
-  const lastTeleport = useRef(0);
+  // Seeded from the store (which outlives this scene) so earlier requests are not replayed on mount.
+  const lastNonce = useRef(useCharacterStore.getState().gestureRequest?.nonce ?? 0);
+  const lastTeleport = useRef(useCharacterStore.getState().teleportRequest?.nonce ?? 0);
   const lastSnapshot = useRef(0);
   const target = useRef(new Quaternion());
   const fwd = useRef(new Vector3());

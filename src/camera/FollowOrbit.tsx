@@ -21,6 +21,13 @@ export function FollowOrbit({ target, minDistance, maxDistance, enabled = true }
   useFrame(({ camera }, dt) => {
     const c = controls.current;
     if (!c) return;
+    // OrbitControls sets touch-action: none on the element it listens to (R3F's wrapper, not the canvas), and
+    // drei connects it after mount, so a one-off effect loses that race. While orbiting is off, keep vertical
+    // panning with the page; one string comparison per frame also survives any later reconnect.
+    const touch = enabled ? 'none' : 'pan-y';
+    if (c.domElement && c.domElement.style.touchAction !== touch) {
+      c.domElement.style.touchAction = touch;
+    }
     const k = 1 - Math.exp(-6 * Math.min(dt, 0.05));
     const dx = (livePosition.x - c.target.x) * k;
     const dz = (livePosition.z - c.target.z) * k;

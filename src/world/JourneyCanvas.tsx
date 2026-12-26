@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { FollowOrbit } from '../camera/FollowOrbit';
@@ -44,17 +44,12 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
   const near = useRef(new ProximityTracker(NEAR_ENTER, NEAR_EXIT));
   const input = useRef<MoveInput>(IDLE);
   const lastMode = useRef(useJourneyStore.getState().mode);
-  const lastTeleport = useRef(0);
+  // Seeded from the store so a request made before this scene mounted is never replayed.
+  const lastTeleport = useRef(useCharacterStore.getState().teleportRequest?.nonce ?? 0);
   const lastPublish = useRef(0);
   const forward = useRef(new Vector3());
   const camera = useThree((s) => s.camera);
-  const getState = useThree((s) => s.get);
   const mode = useJourneyStore((s) => s.mode);
-
-  // In guided mode the page scrolls: let vertical touch drags scroll it instead of orbiting the camera.
-  useEffect(() => {
-    getState().gl.domElement.style.touchAction = mode === 'guided' ? 'pan-y' : 'none';
-  }, [getState, mode]);
 
   // Input ownership. Runs before the controller (priority -1). In free mode a manual key/stick always
   // beats click-travel (and cancels it); in guided mode scroll owns the avatar and input is ignored.

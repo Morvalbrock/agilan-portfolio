@@ -286,3 +286,64 @@ test('reset returns the avatar to the start in both modes', async ({ page }) => 
     .poll(async () => dist(await pos(page), { x: 0, z: 0 }), { timeout: 5000 })
     .toBeLessThan(0.5);
 });
+
+/** Every element from the canvas up to <html> whose computed touch-action is exactly "none". */
+const touchBlockers = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    for (let e: HTMLElement | null = document.querySelector('canvas'); e; e = e.parentElement) {
+      if (getComputedStyle(e).touchAction === 'none') out.push(e.tagName.toLowerCase());
+    }
+    return out;
+  });
+
+test('guided: a touch swipe over the scene scrolls the page (nothing above the canvas blocks panning)', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 520, height: 340 } });
+  const page = await ctx.newPage();
+  await page.goto('/#journey-preview');
+  await expect(page.getByTestId('chapter')).toHaveAttribute('data-id', 'welcome', {
+    timeout: 20000,
+  });
+  expect(await touchBlockers(page)).toEqual([]);
+
+  // A real touch swipe through the browser's input pipeline, over the scene (right of the control panel).
+  // (Input.synthesizeScrollGesture does nothing in headless Chromium, even on a plain page, so it is not used.)
+  const cdp = await ctx.newCDPSession(page);
+  const finger = (y: number) => [{ x: 400, y, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(300) });
+  for (let y = 300; y >= 60; y -= 20) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(y) });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 10000 })
+    .toBeGreaterThan(100);
+
+  // In free mode the page does not scroll and the controls own touch: orbiting must still work.
+  await page.getByRole('button', { name: 'Free Exploration' }).click();
+  await expect(page.getByTestId('mode')).toHaveText('free');
+  expect((await touchBlockers(page)).length).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Guided Story' }).click();
+  await expect(page.getByTestId('mode')).toHaveText('guided');
+  expect(await touchBlockers(page)).toEqual([]);
+  await ctx.close();
+});
+
+test('a Reset made earlier is not replayed when another 3D preview mounts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByTestId('position')).toHaveAttribute('data-x', '0.00');
+  // Same page (store survives): the character stage starts at z = -1 and must stay there.
+  await page.evaluate(() => {
+    window.location.hash = '#character-preview';
+  });
+  await expect(page.getByRole('button', { name: 'Wave' })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId('position')).toHaveAttribute('data-z', '-1.00', {
+    timeout: 10000,
+  });
+  await page.waitForTimeout(1000);
+  await expect(page.getByTestId('position')).toHaveAttribute('data-z', '-1.00');
+});
