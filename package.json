@@ -14,7 +14,9 @@
     "test:ci": "vitest run",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:gpu": "playwright test --project=desktop-gpu",
-    "audit:dist": "node scripts/audit-dist.mjs"
+    "audit:dist": "node scripts/audit-dist.mjs",
+    "verify:pages": "node scripts/verify-pages.mjs",
+    "measure:perf": "node scripts/measure-perf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",

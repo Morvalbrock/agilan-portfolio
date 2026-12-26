@@ -93,7 +93,7 @@ for a continuously rendering WebGL scene.
 ## Phase 11: full test pass (26 December 2026)
 
 Run on the working tree that became the Phase 11 commit, on the same machine as above (Dell Latitude 5420,
-Windows 11 Pro, Intel Iris Xe, Node 22, Playwright Chromium 161 headless). Nothing was skipped or retried.
+Windows 11 Pro, Intel Iris Xe, Node 24.12, Playwright Chromium 161 headless). Nothing was skipped or retried.
 
 | Check | Command | Result |
 |---|---|---|
@@ -146,3 +146,22 @@ named `journey-skills-*` and `journey-contact-*` come from the diagnostic route 
 - Chapter deep links and mini-map clicks, which the testing brief lists: neither feature exists (see
   KNOWN_LIMITATIONS).
 - Code coverage was not measured (no coverage tool is installed).
+
+## Phase 12: GitHub Pages builds (26 December 2026)
+
+`npm run verify:pages` on the same machine (Node 24.12; the workflows use Node 22, which was not run locally).
+It builds the site twice, serves each build from a local server that returns 404 outside the base path, and
+loads it in headless Chromium (software WebGL, 520x340).
+
+| Variant | Base path | Result |
+|---|---|---|
+| Project site | `/agilan-portfolio/` | 12 of 12 checks passed |
+| Root (user) site | `/` | 12 of 12 checks passed |
+
+Checks per variant: asset URLs in `index.html` carry the base path; canonical, `og:url`, `sitemap.xml` and
+`robots.txt` use the configured site URL (a non-resolving test address); the traditional page renders;
+fonts load; the favicon is served; a section deep link works; "Start My Journey" loads the 3D journey and
+its lazy chunks; the journey opens from a direct link; every request stays inside the base path; no failed
+requests, error responses or console errors.
+
+Not tested: the real GitHub Pages service, the deploy workflow itself (never run), and caching behaviour.

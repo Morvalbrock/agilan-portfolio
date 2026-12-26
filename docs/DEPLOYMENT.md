@@ -1,11 +1,53 @@
 # GitHub Pages deployment
-1. Complete implementation locally. Create package-lock.json and scripts lint, typecheck, test:ci, build and test:e2e.
-2. Run npm ci, npm run lint, npm run typecheck, npm run test:ci, npm run build, npm run test:e2e. Test base path /agilan-portfolio/ and root.
-3. Confirm permission to publish; inspect dist for private data/assets and remove any unapproved biography, client information or URLs.
-4. Create a GitHub public repository agilan-portfolio (or USERNAME.github.io for a root site). Never commit reference-assets, confidential content, secrets or unapproved images. Check git status and git ls-files before the initial push.
-5. Push reviewed code to main only with authorization. Go to Settings → Pages → Source: GitHub Actions.
-6. Run the manual workflow Deploy Portfolio in Actions after approval. Deployment URL is reported by GitHub; typical project URL is https://USERNAME.github.io/agilan-portfolio/.
-7. Verify the deployed site, asset paths, direct links, mobile controls, traditional mode and console. Use actual public URL in SEO metadata.
-8. Optional: after separate authorization, enable main branch automatic deployment and branch protection.
 
-Vite base: copy templates/vite.config.ts into root during initialization. Public assets use import.meta.env.BASE_URL. Use hash/anchor navigation, no server-side route assumptions. Workflow uses supported major action versions from the starting template; confirm compatible/current versions when implementing. Node 22 is the proposed baseline. No paid backend needed. GitHub plan/repo visibility requirements may vary.
+Deployment is manual and has **not** been done. Do not publish without the owner's explicit approval.
+
+## Before publishing
+
+1. Decide the public content. Everything in `src/data/public.json`, the locale files and `public/` becomes
+   public. Have the Tamil text reviewed.
+2. Run the release checks locally:
+   `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:ci`, `npm run build`, `npm run audit:dist`,
+   `npm run test:e2e`, `npm run verify:pages` (and `npm run test:e2e:gpu` on a machine with a GPU).
+3. Check what git tracks: `git ls-files` must show nothing from `reference-assets/`, `src/data/draft/` or
+   any `.env` file. Remember that making a repository public also publishes its whole commit history and
+   `docs/screenshots/`.
+
+## Hosting requirement
+
+GitHub Pages is free only for **public** repositories. This repository is private, so publishing needs one
+of: making this repository public, pushing the reviewed code to a new public repository, or a paid GitHub
+plan that allows Pages from private repositories (the site itself is public either way).
+
+## Steps
+
+1. With approval, make the code available in the repository that will host the site.
+2. Repository Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+3. Actions → **Deploy Portfolio** → Run workflow (it only runs by hand).
+   It installs, lints, type-checks, tests, builds, audits and deploys `dist/`.
+4. The workflow sets two values from the Pages configuration, so nothing is hard-coded:
+   - `VITE_BASE_PATH`: `/agilan-portfolio/` for a project site, `/` for a `USERNAME.github.io` root site.
+   - `VITE_PUBLIC_SITE_URL`: the public address, which turns on the canonical link, `og:url` and
+     `sitemap.xml`.
+5. Open the URL the workflow reports and check: the traditional page, "Start My Journey", a direct link to
+   `#journey`, the language switch, a phone, and the browser console.
+6. Re-run Lighthouse and, if wanted, `npm run measure:perf <public URL>` against the live site, and record
+   the results in `docs/TEST_REPORT.md`.
+
+Optional, with separate approval: deploy automatically on pushes to `main`, and protect the branch.
+
+## How the base path works
+
+- `vite.config.ts` reads `VITE_BASE_PATH` (default `/`). Vite rewrites script, style, font and favicon URLs.
+- Public files are addressed through `import.meta.env.BASE_URL` (`src/utils/assetPath.ts`).
+- Navigation uses hashes (`#journey`, `#contact`), so there are no server routes and no 404 handling to set up.
+- `npm run verify:pages` builds both variants and loads them in a browser from a server that returns 404
+  for anything outside the base path.
+
+## State of the workflows
+
+- `ci.yml` (lint, type-check, unit tests, build, audit) runs on every push and pull request.
+  It does not run the browser tests.
+- `deploy.yml` has never been run. Its action versions were set to the latest major releases on
+  26 December 2026 (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5,
+  deploy-pages v5); the Pages-specific steps are untested until the first real deployment.
