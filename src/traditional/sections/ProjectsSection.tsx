@@ -1,4 +1,5 @@
-import { EmptyState, Section } from '../../components/common/Section';
+import { useContext, type ReactNode } from 'react';
+import { EmbeddedContext, EmptyState, Section } from '../../components/common/Section';
 import { useTranslation } from '../../i18n/useTranslation';
 import { assetPath } from '../../utils/assetPath';
 import type { PublicProject } from '../../types/portfolio.types';
@@ -11,6 +12,7 @@ export function ProjectsSection({
   contentLang?: string;
 }) {
   const { t } = useTranslation();
+  const embedded = useContext(EmbeddedContext);
   return (
     <Section id="projects" title={t('sections.projects')} contentLang={contentLang}>
       {items.length === 0 ? (
@@ -19,8 +21,7 @@ export function ProjectsSection({
         <ul className="grid gap-4 md:grid-cols-2">
           {items.map((p) => (
             <li key={p.id} id={`project-${p.id}`}>
-              <article className="h-full rounded-card border border-line bg-paper p-4">
-                <h3 className="text-lg font-semibold">{p.name}</h3>
+              <Card embedded={embedded} name={p.name}>
                 <p className="mb-2">{p.summary}</p>
                 {p.role && (
                   <p className="text-sm">
@@ -79,11 +80,40 @@ export function ProjectsSection({
                     )}
                   </p>
                 )}
-              </article>
+              </Card>
             </li>
           ))}
         </ul>
       )}
     </Section>
+  );
+}
+
+/**
+ * A project card. On the page it is a plain article; inside the 3D chapter panel it is a disclosure, so a
+ * project's detail opens and closes with Enter/Space and is announced as expandable by screen readers.
+ */
+function Card({
+  embedded,
+  name,
+  children,
+}: {
+  embedded: boolean;
+  name: string;
+  children: ReactNode;
+}) {
+  if (embedded) {
+    return (
+      <details className="rounded-card border border-line bg-paper p-3">
+        <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">{name}</summary>
+        <div className="pt-1">{children}</div>
+      </details>
+    );
+  }
+  return (
+    <article className="h-full rounded-card border border-line bg-paper p-4">
+      <h3 className="text-lg font-semibold">{name}</h3>
+      {children}
+    </article>
   );
 }

@@ -49,8 +49,13 @@ async function maxJump(page: Page, samples: number) {
 }
 
 async function goFree(page: Page) {
+  // The intro camera is directed (no orbit, wide view); skip it so free mode starts from the follow camera.
+  const skip = page.getByRole('button', { name: 'Skip intro' });
+  if (await skip.count()) await skip.click().catch(() => {}); // it may have just finished on its own
+  await expect(page.getByTestId('camera')).not.toHaveText('intro', { timeout: 10000 });
   await page.getByRole('button', { name: 'Free Exploration' }).click();
   await expect(page.getByTestId('mode')).toHaveText('free');
+  await expect(page.getByTestId('camera')).toHaveText('follow', { timeout: 10000 });
 }
 
 test('guided: scrolling walks the path to the last chapter and back, in both directions', async ({
@@ -125,7 +130,8 @@ test('switching modes never teleports the avatar, in either direction', async ({
   await open(page);
   await scrollToFraction(page, 0.45);
   await expect.poll(() => progress(page), { timeout: 40000 }).toBeGreaterThan(0.44);
-  await expect(page.getByTestId('state')).toHaveText('idle', { timeout: 10000 });
+  // Resting inside a chapter, the avatar greets (talk); between chapters it idles.
+  await expect(page.getByTestId('state')).toHaveText(/idle|talk/, { timeout: 10000 });
 
   const before = await pos(page);
   await goFree(page);
@@ -238,10 +244,10 @@ test('free: clicking the ground walks there, ignoring camera drags', async ({ pa
   await page.waitForTimeout(800);
   expect(dist(start, await pos(page))).toBeLessThan(0.1);
 
-  await page.mouse.click(box.x + box.width * 0.55, box.y + box.height * 0.7);
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.92);
   await expect(page.getByTestId('state')).toHaveText(/walk|run/, { timeout: 5000 });
   await expect(page.getByTestId('state')).toHaveText('idle', { timeout: 40000 });
-  expect(dist(start, await pos(page))).toBeGreaterThan(1.5);
+  expect(dist(start, await pos(page))).toBeGreaterThan(2.5);
 });
 
 test('free: the on-screen stick walks and re-centres on release', async ({ page }) => {
@@ -322,9 +328,13 @@ test('guided: a touch swipe over the scene scrolls the page (nothing above the c
     .poll(() => page.evaluate(() => window.scrollY), { timeout: 10000 })
     .toBeGreaterThan(100);
 
-  // In free mode the page does not scroll and the controls own touch: orbiting must still work.
+  // In free mode the page does not scroll and the controls own touch: orbiting must still work, once the
+  // intro has finished (orbiting is off while the camera is directed).
+  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await expect(page.getByTestId('camera')).not.toHaveText('intro', { timeout: 10000 });
   await page.getByRole('button', { name: 'Free Exploration' }).click();
   await expect(page.getByTestId('mode')).toHaveText('free');
+  await expect(page.getByTestId('camera')).toHaveText('follow');
   expect((await touchBlockers(page)).length).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Guided Story' }).click();
   await expect(page.getByTestId('mode')).toHaveText('guided');

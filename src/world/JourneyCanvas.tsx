@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { Vector3, type Camera } from 'three';
+import type { Box } from '../camera/cameraMath';
+import { CameraDirector } from '../camera/CameraDirector';
 import { FollowOrbit } from '../camera/FollowOrbit';
 import { Character } from '../character/Character';
 import type { DrivenPose } from '../character/CharacterController';
@@ -9,14 +11,16 @@ import { ClickToMove } from '../controls/ClickToMove';
 import type { ClickTravel } from '../controls/ClickTravel';
 import { cameraRelative } from '../controls/inputMath';
 import { detectQuality, performanceConfig } from '../config/performance.config';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { Journey } from '../journey/Journey';
 import { GuidedFollower } from '../journey/GuidedFollower';
 import { ProximityTracker } from '../journey/ProximityTracker';
 import { livePosition, useCharacterStore } from '../stores/useCharacterStore';
 import { useJourneyStore } from '../stores/useJourneyStore';
+import { LANDMARK_COLLIDERS, LANDMARK_ORIGINS } from './landmarks';
 import { buildWorldLayout } from './worldLayout';
 import { START_YAW, WorldScene } from './WorldScene';
-import type { Quality } from '../types/world.types';
+import type { Collider, Quality } from '../types/world.types';
 
 const IDLE: MoveInput = { x: 0, z: 0, run: false };
 /** Guided: a chapter is "active" within this arc distance of its checkpoint, and stays until beyond the exit. */
@@ -50,6 +54,48 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
   const forward = useRef(new Vector3());
   const camera = useThree((s) => s.camera);
   const mode = useJourneyStore((s) => s.mode);
+  const cameraMode = useJourneyStore((s) => s.cameraMode);
+  const reduced = useReducedMotion();
+  // Reduced motion: no intro, and every camera move is a cut.
+  const director = useMemo(
+    () =>
+      new CameraDirector(
+        LANDMARK_COLLIDERS.filter((c): c is Collider & Box => c.kind === 'aabb'),
+        reduced,
+        useJourneyStore.getState().introDone,
+      ),
+    [reduced],
+  );
+  useEffect(() => {
+    if (reduced) useJourneyStore.getState().setIntroDone();
+  }, [reduced]);
+
+  const onCameraFrame = useCallback(
+    ({ dt, target, camera: cam }: { dt: number; target: Vector3; camera: Camera }) => {
+      const st = useJourneyStore.getState();
+      if (st.introSkipped) director.skipIntro();
+      const ch = st.panelChapter ?? st.dialogueChapter;
+      const origin = ch ? LANDMARK_ORIGINS[ch] : null;
+      const m = director.update({
+        dt,
+        target,
+        camera: cam,
+        player: livePosition,
+        focus: origin ? { x: origin[0], z: origin[1] } : null,
+      });
+      if (m !== st.cameraMode) st.setCameraMode(m);
+      if (director.introDone && !st.introDone) st.setIntroDone();
+    },
+    [director],
+  );
+
+  // While dialogue or a panel is up, a standing avatar turns to face the camera.
+  const faceTarget = useCallback(() => {
+    const s = useJourneyStore.getState();
+    return s.dialogueChapter || s.panelChapter
+      ? { x: camera.position.x, z: camera.position.z }
+      : null;
+  }, [camera]);
 
   // Input ownership. Runs before the controller (priority -1). In free mode a manual key/stick always
   // beats click-travel (and cancels it); in guided mode scroll owns the avatar and input is ignored.
@@ -125,13 +171,20 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
           player
           input={input}
           driver={driver}
+          faceTarget={faceTarget}
           collision={layout.collision}
           position={[0, 0]}
           yaw={START_YAW}
         />
       </WorldScene>
       <ClickToMove travel={travel} collision={layout.collision} />
-      <FollowOrbit target={[0, 1, 0]} minDistance={5} maxDistance={45} enabled={mode === 'free'} />
+      <FollowOrbit
+        target={[0, 1, 0]}
+        minDistance={5}
+        maxDistance={45}
+        enabled={mode === 'free' && cameraMode === 'follow'}
+        onFrame={onCameraFrame}
+      />
     </>
   );
 }

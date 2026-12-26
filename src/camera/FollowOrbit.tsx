@@ -1,6 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import type { Camera, Vector3 } from 'three';
 import { livePosition } from '../stores/useCharacterStore';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
   maxDistance: number;
   /** When false the user cannot orbit (the target still follows the player). */
   enabled?: boolean;
+  /** Runs each frame after the follow step and before the controls update; may move target and camera. */
+  onFrame?: (f: { dt: number; target: Vector3; camera: Camera }) => void;
 }
 
 /**
@@ -16,7 +19,7 @@ interface Props {
  * zoom. Frame-rate independent. Replaced by the cinematic/follow/focus cameras in Phase 8.
  * Mount it after the Character so it reads this frame's position.
  */
-export function FollowOrbit({ target, minDistance, maxDistance, enabled = true }: Props) {
+export function FollowOrbit({ target, minDistance, maxDistance, enabled = true, onFrame }: Props) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   useFrame(({ camera }, dt) => {
     const c = controls.current;
@@ -35,6 +38,7 @@ export function FollowOrbit({ target, minDistance, maxDistance, enabled = true }
     c.target.z += dz;
     camera.position.x += dx;
     camera.position.z += dz;
+    onFrame?.({ dt: Math.min(dt, 0.05), target: c.target, camera });
     c.update();
   });
   return (

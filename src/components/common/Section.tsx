@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+
+/** True inside the 3D chapter panel: sections drop their page chrome (id, heading, padding). */
+export const EmbeddedContext = createContext(false);
 
 interface Props {
   id: string;
@@ -9,6 +12,8 @@ interface Props {
 }
 
 export function Section({ id, title, children, contentLang }: Props) {
+  const embedded = useContext(EmbeddedContext);
+  if (embedded) return <div lang={contentLang}>{children}</div>;
   return (
     <section
       id={id}

@@ -36,8 +36,8 @@ export interface ControllerOptions {
   collision?: CollisionManager;
   bounds?: Bounds | null;
   start: { x: number; z: number; yaw: number };
-  /** Yaw to turn toward when standing still (e.g. face the camera for dialogue). */
-  faceYaw?: number | null;
+  /** Point to face while standing still (e.g. the camera during dialogue); null for no preference. */
+  faceTarget?: () => { x: number; z: number } | null;
   initialGesture?: Gesture;
   /**
    * Optional external driver (guided mode). Returning a pose replaces input-driven movement for that frame;
@@ -71,9 +71,13 @@ export function useCharacterController(opts: ControllerOptions) {
     g.quaternion.setFromAxisAngle(UP, opts.start.yaw);
     // Publish the true start immediately so UI never shows the store's defaults.
     if (opts.player) {
-      useCharacterStore
-        .getState()
-        .setSnapshot({ x: opts.start.x, z: opts.start.z, speed: 0, state: 'idle' });
+      useCharacterStore.getState().setSnapshot({
+        x: opts.start.x,
+        z: opts.start.z,
+        speed: 0,
+        state: 'idle',
+        yaw: opts.start.yaw,
+      });
       livePosition.x = opts.start.x;
       livePosition.z = opts.start.z;
     }
@@ -158,9 +162,10 @@ export function useCharacterController(opts: ControllerOptions) {
 
     // 4. rotation: face where the player is trying to go (even if blocked), else the requested yaw
     let targetYaw: number | null = null;
-    if (driven) targetYaw = driven.yaw;
+    const face = opts.faceTarget?.() ?? null;
+    if (face && !hasInput && speed < 0.15) targetYaw = yawFromDirection(face.x - nx, face.z - nz);
+    else if (driven) targetYaw = driven.yaw;
     else if (hasInput) targetYaw = yawFromDirection(wish.x, wish.z);
-    else if (opts.faceYaw != null) targetYaw = opts.faceYaw;
     let turning = false;
     if (targetYaw !== null) {
       target.current.setFromAxisAngle(UP, targetYaw);
@@ -179,7 +184,9 @@ export function useCharacterController(opts: ControllerOptions) {
       const now = performance.now();
       if (now - lastSnapshot.current > SNAPSHOT_INTERVAL_MS) {
         lastSnapshot.current = now;
-        useCharacterStore.getState().setSnapshot({ x: nx, z: nz, speed, state });
+        fwd.current.copy(FORWARD).applyQuaternion(group.quaternion);
+        const yaw = Math.atan2(fwd.current.x, fwd.current.z);
+        useCharacterStore.getState().setSnapshot({ x: nx, z: nz, speed, state, yaw });
       }
     }
   });

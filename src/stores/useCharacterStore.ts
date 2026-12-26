@@ -15,10 +15,18 @@ interface CharacterStoreState {
   z: number;
   speed: number;
   state: CharacterState;
+  /** Facing in radians (0 faces +z), published with the snapshot. */
+  yaw: number;
   gestureRequest: GestureRequest;
   teleportRequest: TeleportRequest;
   /** Written by the frame loop at a throttled rate; React UI only reads it. */
-  setSnapshot: (s: { x: number; z: number; speed: number; state: CharacterState }) => void;
+  setSnapshot: (s: {
+    x: number;
+    z: number;
+    speed: number;
+    state: CharacterState;
+    yaw?: number;
+  }) => void;
   requestGesture: (g: Gesture | 'stand') => void;
   /** Place the player instantly (reset). Mode switches never use this: they glide. */
   requestTeleport: (x: number, z: number, yaw: number) => void;
@@ -31,6 +39,7 @@ export const useCharacterStore = create<CharacterStoreState>()((set) => ({
   z: 0,
   speed: 0,
   state: 'idle',
+  yaw: 0,
   gestureRequest: null,
   teleportRequest: null,
   setSnapshot: (s) => set(s),
