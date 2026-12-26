@@ -1,11 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('traditional page does not download the 3D chunk', async ({ page }) => {
-  const requested: string[] = [];
-  page.on('request', (r) => requested.push(r.url()));
+test('traditional page loads only the entry script, never the 3D code', async ({ page }) => {
+  const scripts: { url: string; bytes: number }[] = [];
+  page.on('response', async (r) => {
+    if (r.request().resourceType() === 'script') {
+      scripts.push({ url: r.url(), bytes: (await r.body()).length });
+    }
+  });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(requested.filter((u) => /WorldCanvas|three/i.test(u))).toEqual([]);
+  await page.waitForLoadState('networkidle');
+  // Chunk names are bundler-chosen, so assert on what was loaded, not on a name.
+  expect(scripts, JSON.stringify(scripts)).toHaveLength(1);
+  expect(scripts[0]?.bytes).toBeLessThan(400_000); // the three.js chunk is ~950 kB
 });
 
 test('3D world preview renders a canvas with no console or network errors', async ({ page }) => {

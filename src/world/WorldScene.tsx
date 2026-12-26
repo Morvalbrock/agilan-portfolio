@@ -14,6 +14,7 @@ import { Road } from './environment/Road';
 import { Sky } from './environment/Sky';
 import { Terrain } from './environment/Terrain';
 import { Trees } from './environment/Trees';
+import { Character } from '../character/Character';
 import { buildWorldLayout } from './worldLayout';
 
 export function WorldScene({ quality }: { quality: Quality }) {
@@ -32,6 +33,7 @@ export function WorldScene({ quality }: { quality: Quality }) {
       <AIInnovationHub />
       <AchievementPark />
       <ContactStation />
+      <Character position={[0, 0]} yaw={Math.atan2(10, -8)} initialGesture="wave" />
       <Trees trees={layout.trees} />
       <EnvironmentProps
         lights={layout.lights}

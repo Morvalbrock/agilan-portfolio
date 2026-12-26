@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
+import type { Mesh } from 'three';
 
 type V3 = [number, number, number];
 
@@ -24,6 +25,8 @@ interface Base {
   emissive?: string;
   /** Skip shadow casting for tiny decorative parts. */
   noShadow?: boolean;
+  /** Access to the mesh, for parts that are animated. */
+  meshRef?: Ref<Mesh>;
 }
 
 function Mat({ color, emissive }: { color: string; emissive?: string }) {
@@ -42,10 +45,11 @@ function Wrap({
   pos,
   rot,
   noShadow,
+  meshRef,
   children,
-}: Pick<Base, 'pos' | 'rot' | 'noShadow'> & { children: ReactNode }) {
+}: Pick<Base, 'pos' | 'rot' | 'noShadow' | 'meshRef'> & { children: ReactNode }) {
   return (
-    <mesh position={pos} rotation={rot} castShadow={!noShadow} receiveShadow>
+    <mesh ref={meshRef} position={pos} rotation={rot} castShadow={!noShadow} receiveShadow>
       {children}
     </mesh>
   );

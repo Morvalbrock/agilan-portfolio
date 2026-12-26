@@ -1,0 +1,142 @@
+import { useEffect, useRef, type RefObject } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Quaternion, Vector3, type Group } from 'three';
+import type { Bounds } from '../types/world.types';
+import type { CollisionManager } from '../world/physics/CollisionManager';
+import { clampToBounds } from '../world/physics/WorldBoundaries';
+import { useCharacterStore } from '../stores/useCharacterStore';
+import {
+  BODY_RADIUS,
+  TURN_RATE,
+  normaliseInput,
+  stepVelocity,
+  wrapAngle,
+  yawFromDirection,
+} from '../utils/movement';
+import { CharacterStateMachine } from './CharacterStateMachine';
+import type { CharacterModelHandle, Gesture, MoveInput } from './character.types';
+
+const IDLE_INPUT: MoveInput = { x: 0, z: 0, run: false };
+const UP = new Vector3(0, 1, 0);
+const FORWARD = new Vector3(0, 0, 1);
+const SNAPSHOT_INTERVAL_MS = 100;
+
+export interface ControllerOptions {
+  group: RefObject<Group | null>;
+  model: RefObject<CharacterModelHandle | null>;
+  /** Live input; omit for a character that only plays gestures. */
+  input?: RefObject<MoveInput>;
+  collision?: CollisionManager;
+  bounds?: Bounds | null;
+  start: { x: number; z: number; yaw: number };
+  /** Yaw to turn toward when standing still (e.g. face the camera for dialogue). */
+  faceYaw?: number | null;
+  initialGesture?: Gesture;
+  /** The player publishes snapshots to the store and obeys gesture requests from it. */
+  player?: boolean;
+}
+
+/**
+ * Per-frame update, in the order the architecture specifies:
+ * input -> movement proposal -> collision/bounds -> position/rotation -> animation state -> model -> UI snapshot.
+ * All motion uses delta time (clamped so a backgrounded tab cannot teleport the character).
+ */
+export function useCharacterController(opts: ControllerOptions) {
+  const machine = useRef(new CharacterStateMachine());
+  const vel = useRef({ x: 0, z: 0 });
+  const pos = useRef({ x: opts.start.x, z: opts.start.z });
+  const lastNonce = useRef(0);
+  const lastSnapshot = useRef(0);
+  const target = useRef(new Quaternion());
+  const fwd = useRef(new Vector3());
+
+  useEffect(() => {
+    const g = opts.group.current;
+    if (!g) return;
+    g.position.set(opts.start.x, 0, opts.start.z);
+    g.quaternion.setFromAxisAngle(UP, opts.start.yaw);
+    // Publish the true start immediately so UI never shows the store's defaults.
+    if (opts.player) {
+      useCharacterStore
+        .getState()
+        .setSnapshot({ x: opts.start.x, z: opts.start.z, speed: 0, state: 'idle' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- start pose is applied once on mount
+  }, []);
+
+  useEffect(() => {
+    if (opts.initialGesture) machine.current.requestGesture(opts.initialGesture);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useFrame((_, rawDt) => {
+    const group = opts.group.current;
+    if (!group) return;
+    const dt = Math.min(rawDt, 0.05);
+    if (dt <= 0) return;
+
+    if (opts.player) {
+      const req = useCharacterStore.getState().gestureRequest;
+      if (req && req.nonce !== lastNonce.current) {
+        lastNonce.current = req.nonce;
+        if (req.gesture === 'stand') machine.current.clearGesture();
+        else machine.current.requestGesture(req.gesture);
+      }
+    }
+
+    // 1. input
+    const inp = opts.input?.current ?? IDLE_INPUT;
+    const wish = normaliseInput(inp.x, inp.z);
+    const hasInput = wish.x !== 0 || wish.z !== 0;
+
+    // 2. movement proposal
+    vel.current = stepVelocity(vel.current, wish, inp.run, dt);
+    const proposedX = pos.current.x + vel.current.x * dt;
+    const proposedZ = pos.current.z + vel.current.z * dt;
+
+    // 3. collision and bounds
+    let nx = proposedX;
+    let nz = proposedZ;
+    if (opts.collision) {
+      const r = opts.collision.resolve(nx, nz, BODY_RADIUS);
+      nx = r.x;
+      nz = r.z;
+    }
+    if (opts.bounds !== null) {
+      const c = clampToBounds(nx, nz, BODY_RADIUS, opts.bounds);
+      nx = c.x;
+      nz = c.z;
+    }
+    // Speed is what actually happened, so pushing into a wall slows the stride instead of moonwalking.
+    const speed = Math.hypot(nx - pos.current.x, nz - pos.current.z) / dt;
+    pos.current.x = nx;
+    pos.current.z = nz;
+    group.position.set(nx, 0, nz);
+
+    // 4. rotation: face where the player is trying to go (even if blocked), else the requested yaw
+    let targetYaw: number | null = null;
+    if (hasInput) targetYaw = yawFromDirection(wish.x, wish.z);
+    else if (opts.faceYaw != null) targetYaw = opts.faceYaw;
+    let turning = false;
+    if (targetYaw !== null) {
+      target.current.setFromAxisAngle(UP, targetYaw);
+      group.quaternion.slerp(target.current, 1 - Math.exp(-TURN_RATE * dt));
+      fwd.current.copy(FORWARD).applyQuaternion(group.quaternion);
+      const err = wrapAngle(targetYaw - Math.atan2(fwd.current.x, fwd.current.z));
+      turning = !hasInput && Math.abs(err) > 0.15;
+    }
+
+    // 5-6. animation state and model
+    const state = machine.current.update(dt, speed, turning);
+    opts.model.current?.update(dt, state, speed);
+
+    // 7. throttled UI snapshot
+    if (opts.player) {
+      const now = performance.now();
+      if (now - lastSnapshot.current > SNAPSHOT_INTERVAL_MS) {
+        lastSnapshot.current = now;
+        useCharacterStore.getState().setSnapshot({ x: nx, z: nz, speed, state });
+      }
+    }
+  });
+}

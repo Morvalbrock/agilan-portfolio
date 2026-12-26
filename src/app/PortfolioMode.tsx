@@ -3,6 +3,7 @@ import { publicData } from '../data';
 import { TraditionalPortfolio } from '../traditional/TraditionalPortfolio';
 
 const WorldPreview = lazy(() => import('./WorldPreview'));
+const CharacterPreview = lazy(() => import('./CharacterPreview'));
 
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
@@ -20,6 +21,13 @@ export function PortfolioMode() {
     return (
       <Suspense fallback={null}>
         <WorldPreview />
+      </Suspense>
+    );
+  }
+  if (hash === '#character-preview') {
+    return (
+      <Suspense fallback={null}>
+        <CharacterPreview />
       </Suspense>
     );
   }
