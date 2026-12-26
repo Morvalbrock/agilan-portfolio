@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3, type Camera } from 'three';
 import type { Box } from '../camera/cameraMath';
-import { CameraDirector } from '../camera/CameraDirector';
+import {
+  CAMERA_MAX_DISTANCE,
+  CAMERA_MIN_DISTANCE,
+  CameraDirector,
+  INTRO_MAX_DISTANCE,
+} from '../camera/CameraDirector';
 import { FollowOrbit } from '../camera/FollowOrbit';
 import { Character } from '../character/Character';
 import type { DrivenPose } from '../character/CharacterController';
@@ -13,6 +18,7 @@ import { cameraRelative } from '../controls/inputMath';
 import { detectQuality, performanceConfig } from '../config/performance.config';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { Journey } from '../journey/Journey';
+import type { ScrollMap } from '../journey/ScrollMap';
 import { GuidedFollower } from '../journey/GuidedFollower';
 import { ProximityTracker } from '../journey/ProximityTracker';
 import { livePosition, useCharacterStore } from '../stores/useCharacterStore';
@@ -33,6 +39,8 @@ const PROGRESS_PUBLISH_MS = 100;
 
 export interface JourneyInputs {
   journey: Journey;
+  /** Page scroll to journey progress, with a dwell band at each chapter. */
+  scrollMap: ScrollMap;
   /** Page scroll progress 0..1 (guided mode). */
   scroll: RefObject<number>;
   keyboard: RefObject<MoveInput>;
@@ -41,7 +49,7 @@ export interface JourneyInputs {
 }
 
 function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyInputs }) {
-  const { journey, scroll, keyboard, joystick, travel } = inputs;
+  const { journey, scrollMap, scroll, keyboard, joystick, travel } = inputs;
   const layout = useMemo(() => buildWorldLayout(quality), [quality]);
   const follower = useMemo(() => new GuidedFollower(journey), [journey]);
   const active = useRef(new ProximityTracker(ACTIVE_ENTER, ACTIVE_EXIT));
@@ -147,7 +155,7 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
         follower.disengage();
         return null;
       }
-      const pose = follower.update(dt, scroll.current, pos);
+      const pose = follower.update(dt, scrollMap.progressFromScroll(scroll.current), pos);
       const arc = journey.checkpointProgress.map(
         (p) => Math.abs(p - pose.progress) * journey.length,
       );
@@ -161,7 +169,7 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
       }
       return pose;
     },
-    [follower, journey, scroll],
+    [follower, journey, scrollMap, scroll],
   );
 
   return (
@@ -180,8 +188,8 @@ function JourneyWorld({ quality, inputs }: { quality: Quality; inputs: JourneyIn
       <ClickToMove travel={travel} collision={layout.collision} />
       <FollowOrbit
         target={[0, 1, 0]}
-        minDistance={5}
-        maxDistance={45}
+        minDistance={CAMERA_MIN_DISTANCE}
+        maxDistance={cameraMode === 'intro' ? INTRO_MAX_DISTANCE : CAMERA_MAX_DISTANCE}
         enabled={mode === 'free' && cameraMode === 'follow'}
         onFrame={onCameraFrame}
       />

@@ -16,7 +16,12 @@ export const FOCUS_DISTANCE = 15;
 export const FOCUS_PULL = 0.35;
 const RATE = 3;
 const ARM_MARGIN = 0.8;
-const ARM_MIN = 2;
+/** The orbit controls clamp the camera radius to these on every update, so the director must agree. */
+export const CAMERA_MIN_DISTANCE = 2.5;
+export const CAMERA_MAX_DISTANCE = 45;
+/** The intro's wide overview is farther than users may zoom; the limit is lifted while it plays. */
+export const INTRO_MAX_DISTANCE = 100;
+const ARM_MIN = CAMERA_MIN_DISTANCE;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 

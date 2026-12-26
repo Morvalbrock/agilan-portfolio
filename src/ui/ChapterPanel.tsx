@@ -94,7 +94,12 @@ export function ChapterPanel({ chapter, data, onClose }: Props) {
           <X aria-hidden size={20} />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby="chapter-panel-title"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
+      >
         <ChapterContent chapter={chapter} data={data} />
       </div>
     </div>

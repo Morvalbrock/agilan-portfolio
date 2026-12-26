@@ -11,6 +11,7 @@ import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { useTranslation } from '../i18n/useTranslation';
 import { publicData } from '../data';
 import { Journey } from '../journey/Journey';
+import { ScrollMap } from '../journey/ScrollMap';
 import { useDialogue } from '../journey/useDialogue';
 import { ChapterPanel } from '../ui/ChapterPanel';
 import { DialogueBubble } from '../ui/DialogueBubble';
@@ -61,21 +62,25 @@ export default function JourneyPreview() {
 
   const journey = useMemo(() => new Journey(), []);
   const travel = useMemo(() => new ClickTravel(), []);
+  const scrollMap = useMemo(() => new ScrollMap(journey.checkpointProgress), [journey]);
   const { progress: scroll, sync: syncScroll } = useScrollProgress(mode === 'guided');
   const keyboard = useKeyboardInput(box, mode === 'free');
   const joystick = useRef<MoveInput>({ x: 0, z: 0, run: false });
   const inputs = useMemo(
-    () => ({ journey, scroll, keyboard, joystick, travel }),
-    [journey, scroll, keyboard, joystick, travel],
+    () => ({ journey, scrollMap, scroll, keyboard, joystick, travel }),
+    [journey, scrollMap, scroll, keyboard, joystick, travel],
   );
 
   // Entering guided mode: set the page scroll to the avatar's nearest path progress so nothing jumps.
   useLayoutEffect(() => {
     if (mode !== 'guided') return;
     const p = journey.nearestProgress(livePosition.x, livePosition.z);
-    window.scrollTo({ top: p * Math.max(0, maxScroll()), behavior: 'instant' });
+    window.scrollTo({
+      top: scrollMap.scrollFromProgress(p) * Math.max(0, maxScroll()),
+      behavior: 'instant',
+    });
     syncScroll();
-  }, [mode, journey, syncScroll]);
+  }, [mode, journey, scrollMap, syncScroll]);
 
   const interact = useCallback(() => {
     const st = useJourneyStore.getState();
@@ -90,6 +95,19 @@ export default function JourneyPreview() {
       useJourneyStore.getState().closePanel();
     }
   }, [panel, mode, active, near]);
+
+  // While a panel is open the journey holds still: the page must not scroll under it (wheel, Space,
+  // PageDown, arrows, touch). The lock is released on every way out, including leaving this screen.
+  const panelOpen = panel !== null;
+  useEffect(() => {
+    if (!panelOpen) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = before;
+    };
+  }, [panelOpen]);
 
   // Escape skips the intro while it plays.
   useEffect(() => {
@@ -118,7 +136,7 @@ export default function JourneyPreview() {
     const target = journey.chapterProgress(id);
     if (mode === 'guided') {
       window.scrollTo({
-        top: target * Math.max(0, maxScroll()),
+        top: scrollMap.scrollFromProgress(target) * Math.max(0, maxScroll()),
         behavior: reduced ? 'instant' : 'smooth',
       });
       return;

@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { clearArmLength, segmentBoxEntry, type Box } from '../../src/camera/cameraMath';
 import {
+  CAMERA_MAX_DISTANCE,
+  CAMERA_MIN_DISTANCE,
   CameraDirector,
   FOCUS_DISTANCE,
   FOLLOW_OFFSET,
+  INTRO_MAX_DISTANCE,
   INTRO_SECONDS,
 } from '../../src/camera/CameraDirector';
 import {
@@ -50,6 +53,16 @@ function rig() {
 }
 const dist = (c: PerspectiveCamera, t: Vector3) => c.position.distanceTo(t);
 
+/** What OrbitControls.update() does to the camera radius after every director frame. */
+function clampLikeOrbitControls(r: ReturnType<typeof rig>, intro: boolean) {
+  const max = intro ? INTRO_MAX_DISTANCE : CAMERA_MAX_DISTANCE;
+  const off = r.camera.position.clone().sub(r.target);
+  const len = off.length();
+  const clamped = Math.min(max, Math.max(CAMERA_MIN_DISTANCE, len));
+  if (len > 1e-9 && clamped !== len)
+    r.camera.position.copy(r.target).addScaledVector(off, clamped / len);
+}
+
 function run(
   d: CameraDirector,
   r: ReturnType<typeof rig>,
@@ -59,7 +72,11 @@ function run(
   fps = 60,
 ) {
   let mode = d.update({ dt: 1 / fps, ...r, player, focus });
-  for (let i = 1; i < seconds * fps; i++) mode = d.update({ dt: 1 / fps, ...r, player, focus });
+  clampLikeOrbitControls(r, mode === 'intro');
+  for (let i = 1; i < seconds * fps; i++) {
+    mode = d.update({ dt: 1 / fps, ...r, player, focus });
+    clampLikeOrbitControls(r, mode === 'intro');
+  }
   return mode;
 }
 
@@ -219,6 +236,26 @@ const base: DialogueInput = {
 };
 const step = (s: DialogueState, over: Partial<DialogueInput>) =>
   nextDialogue(s, { ...base, ...over });
+
+describe('camera limits', () => {
+  it('never asks for a distance the orbit controls would override (min/max agree)', () => {
+    const r = rig();
+    const d = new CameraDirector([], false, true);
+    run(d, r, 1, null);
+    const raw = r.camera.position.distanceTo(r.target);
+    expect(raw).toBeGreaterThanOrEqual(CAMERA_MIN_DISTANCE - 1e-6);
+    expect(raw).toBeLessThanOrEqual(CAMERA_MAX_DISTANCE + 1e-6);
+  });
+
+  it('the intro overview is farther than users may zoom, and the intro limit covers it', () => {
+    const r = rig();
+    const d = new CameraDirector([], false, false);
+    run(d, r, 0.05, null);
+    const overview = r.camera.position.distanceTo(r.target);
+    expect(overview).toBeGreaterThan(CAMERA_MAX_DISTANCE);
+    expect(overview).toBeLessThanOrEqual(INTRO_MAX_DISTANCE);
+  });
+});
 
 describe('dialogue arrival logic', () => {
   it('waits for the intro, then waves at Welcome once the avatar has stopped', () => {
