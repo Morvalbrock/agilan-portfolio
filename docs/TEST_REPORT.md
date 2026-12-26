@@ -1,7 +1,6 @@
 # Test report
 
-Only checks that were actually run are recorded here. The full consolidated test pass, screenshots and
-responsive review are Phase 11; this file currently holds the Phase 10 performance and SEO measurements.
+Only checks that were actually run are recorded here, with the machine they ran on.
 
 ## Phase 10: performance, SEO and public-content review (26 December 2026)
 
@@ -90,3 +89,60 @@ for a continuously rendering WebGL scene.
 - `npm run audit:dist` scanned the built text files against 23 strings from 7 private draft files and found
   none; no reference image is in `dist/`.
 - `public/` contains the favicon and empty placeholder folders only. No images, models, audio or documents.
+
+## Phase 11: full test pass (26 December 2026)
+
+Run on the working tree that became the Phase 11 commit, on the same machine as above (Dell Latitude 5420,
+Windows 11 Pro, Intel Iris Xe, Node 22, Playwright Chromium 161 headless). Nothing was skipped or retried.
+
+| Check | Command | Result |
+|---|---|---|
+| Formatting | `npx prettier --check src tests scripts playwright.config.ts` | pass |
+| Type check | `npm run typecheck` | pass |
+| Lint | `npm run lint` | pass |
+| Unit and integration | `npm run test:ci` | 150 passed, 0 failed (16 files) |
+| Build | `npm run build` | pass |
+| Private-data audit | `npm run audit:dist` | OK: 16 built text files, 23 draft strings from 7 draft files, none found |
+| Browser, software WebGL | `npm run test:e2e` | 60 passed, 0 failed (7.9 min) |
+| Browser, hardware WebGL | `npm run test:e2e:gpu` | 18 passed, 0 failed (2.5 min) |
+
+### What the browser tests cover
+
+Software-WebGL project (runs anywhere; journey tests use 520x340, 360x640 and 320x568 windows):
+
+- Traditional page at 320, 375, 768 and 1440 px in English and Tamil: loads without console errors, no
+  horizontal overflow, axe clean; language persistence; deep links; skip link; reduced motion; keyboard menu.
+- Journey: intro and skip, reduced motion, scroll to the last chapter and back, chapter buttons, natural
+  wheel scrolling, dwell at chapters, mode switching without teleporting, WASD and Shift, focus rules,
+  click-to-travel, touch stick, real touch swipe, reset, dialogue, chapter panel focus handling, scroll lock,
+  Tamil, axe with bubble and panel, header, menu, mini-map, control tip, 320 px layout.
+- SEO tags, robots.txt, favicon, no-JavaScript summary.
+- Failure paths: WebGL unavailable (fallback and link back), the 3D code failing to download (error
+  fallback), and a check that no request fails and nothing is logged as an error on either screen.
+
+Hardware-WebGL project (needs a GPU; asserts the renderer is not a software one):
+
+- Journey layout, axe (bubble and panel) and screenshots at 768x1024, 1440x900, 844x390 (landscape phone)
+  and 375x812, each in English and Tamil.
+- Guided mode: all eight chapters in order, each with its greeting and mini-map marker, then back to the start.
+- Free mode: all eight chapters reached from the menu and opened with E.
+- Keyboard only: visible focus ring on every header control, menu and chapter by keys, panel opened and
+  closed by keys with focus restored.
+- Full-page screenshots of the traditional page at 320, 768 and 1440 px in both languages.
+
+### Screenshots
+
+26 images in `docs/screenshots/`, written by the hardware-WebGL project on each run. They show only content
+that is already public in the build (name, headline, summary, the procedural world and character). Files
+named `journey-skills-*` and `journey-contact-*` come from the diagnostic route and include its readout.
+
+### Not tested
+
+- Any real phone or tablet, any browser other than Chromium, any screen reader.
+- Project detail with real projects (none is approved; the disclosure list is tested with fixture data).
+- Contact links and resume download with real data (none is published; the conditional rendering is tested
+  with fixture data).
+- The GitHub Pages sub-path build (`/agilan-portfolio/`) and root build: Phase 12.
+- Chapter deep links and mini-map clicks, which the testing brief lists: neither feature exists (see
+  KNOWN_LIMITATIONS).
+- Code coverage was not measured (no coverage tool is installed).

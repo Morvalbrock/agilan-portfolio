@@ -11,7 +11,7 @@ Check off only after implementation and verification.
 - [x] Phase 8 — Cinematic/follow/focus camera, dialogue, chapter panels and project interaction. (host still the interim #journey-preview; project interaction is a disclosure list in the panel, see KNOWN_LIMITATIONS)
 - [x] Phase 9 — Mini-map and HUD, bilingual UI, adaptive mobile, accessibility, reduced motion and fallback. (journey now at #journey via Start My Journey; no fullscreen/sound/settings panel, see KNOWN_LIMITATIONS)
 - [x] Phase 10 — Asset optimization, performance profiling, SEO and public-content review. (measured on one laptop only; no external assets exist to optimise; see TEST_REPORT and KNOWN_LIMITATIONS)
-- [ ] Phase 11 — Unit/integration/e2e tests, screenshots, console checks, responsive and accessibility verification.
+- [x] Phase 11 — Unit/integration/e2e tests, screenshots, console checks, responsive and accessibility verification. (Chromium on one laptop only; results and gaps in TEST_REPORT)
 - [ ] Phase 12 — GitHub Pages subpath test, deployment review, README and handover; publish only after explicit approval.
 
 Estimated planning baseline: 13 development days for an initial polished procedural version; custom character/GLB or complex animation may take longer. Do not treat estimate as guaranteed.

@@ -201,7 +201,7 @@ export default function JourneyPreview({ debug = false }: { debug?: boolean }) {
           />
 
           <MiniMap journey={journey} here={here} visited={visited} x={x} z={z} yaw={yaw} />
-          {introDone && !guideSeen && (
+          {introDone && !guideSeen && !panel && (
             <ControlTip
               mode={mode}
               touch={touch}
