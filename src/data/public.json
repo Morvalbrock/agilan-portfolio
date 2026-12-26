@@ -5,10 +5,173 @@
     "location": "Tamil Nadu, India",
     "summary": "I build mobile applications, enterprise solutions and AI-driven software delivery workflows."
   },
-  "education": [],
-  "experience": [],
-  "skills": { "professional": [], "learning": [] },
-  "projects": [],
-  "achievements": [],
-  "contact": {}
+  "education": [
+    { "qualification": "B.E. Computer Science and Engineering" },
+    { "institution": "Kavery Polytechnic", "qualification": "Diploma", "end": "2017" },
+    { "qualification": "Higher secondary education", "end": "2015" }
+  ],
+  "experience": [
+    {
+      "organization": "Tamilzorous",
+      "role": "Flutter Developer",
+      "highlights": [
+        "Develop enterprise mobile apps for ticketing, textile workflow and field-service operations with Flutter, GetX and Dio.",
+        "Work on security-hardened releases: SSL certificate pinning, AES encryption, secure storage and obfuscated builds.",
+        "Ship QA and production builds through GitHub Actions and Firebase App Distribution.",
+        "Build shared Android and iOS apps with Kotlin Multiplatform and Compose Multiplatform."
+      ]
+    },
+    {
+      "organization": "Honey Iconics",
+      "role": "Flutter Developer",
+      "start": "2023-05",
+      "past": true
+    }
+  ],
+  "skills": {
+    "professional": [
+      "Flutter",
+      "Dart",
+      "Android",
+      "iOS",
+      "GetX",
+      "Dio",
+      "REST API integration",
+      "Firebase",
+      "Crashlytics",
+      "Git",
+      "SSL pinning",
+      "AES-GCM",
+      "ECDH"
+    ],
+    "learning": [
+      "Kotlin Multiplatform",
+      "Compose Multiplatform",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "NestJS",
+      "Python",
+      "Playwright",
+      "CI/CD",
+      "Claude Code",
+      "MCP"
+    ]
+  },
+  "projects": [
+    {
+      "id": "ungal-nesavalan",
+      "name": "Ungal Nesavalan",
+      "summary": "A saree e-commerce store with a full storefront, customer accounts, checkout and an admin panel.",
+      "status": "Live",
+      "features": [
+        "Catalogue, product pages and a persistent cart",
+        "Address, review and payment checkout flow with Razorpay",
+        "Sign-in with hashed passwords and HttpOnly session cookies",
+        "Admin panel for products and orders"
+      ],
+      "stack": ["Next.js 15", "TypeScript", "Tailwind CSS", "Zustand", "React Hook Form", "Zod"],
+      "links": {
+        "demo": "https://ungal-nesavalan.vercel.app",
+        "source": "https://github.com/Morvalbrock/ungal-nesavalan"
+      }
+    },
+    {
+      "id": "estateframe-digital",
+      "name": "EstateFrame Digital",
+      "summary": "A dark editorial website for a real-estate post-production studio, built around before-and-after imagery.",
+      "status": "Live",
+      "features": [
+        "Before/after comparison slider",
+        "Portfolio gallery with lightbox",
+        "Services, studio and contact pages with SEO metadata"
+      ],
+      "stack": ["Next.js", "React", "TypeScript"],
+      "links": {
+        "demo": "https://estate-frame-digital.vercel.app",
+        "source": "https://github.com/Morvalbrock/EstateFrame-Digital"
+      }
+    },
+    {
+      "id": "pb-outsourcing",
+      "name": "PB Outsourcing",
+      "summary": "A services website for a photo and video editing business, covering eight editing disciplines.",
+      "status": "Live",
+      "features": [
+        "Service cards and a comparison slider",
+        "Gallery with lightbox and a quote form",
+        "Responsive, accessible pages with reduced-motion support"
+      ],
+      "stack": ["Next.js", "React", "TypeScript"],
+      "links": {
+        "demo": "https://pb-outsourcing.vercel.app",
+        "source": "https://github.com/Morvalbrock/PB-Outsourcing"
+      }
+    },
+    {
+      "id": "enterprise-ticketing",
+      "name": "Enterprise ticketing and support app",
+      "summary": "A mobile app that field and support teams use to raise, track and resolve tickets.",
+      "status": "Company project, details confidential",
+      "features": [
+        "Separate development and production flavours",
+        "SSL certificate pinning, encrypted payloads and secure storage",
+        "Push notifications and remote configuration"
+      ],
+      "stack": ["Flutter", "Dart", "GetX", "Dio", "Firebase"]
+    },
+    {
+      "id": "textile-workflow",
+      "name": "Textile workflow apps for phone and tablet",
+      "summary": "A pair of apps that follow textile orders from the loom to delivery, with a tablet edition for data-heavy screens.",
+      "status": "Company project, details confidential",
+      "features": [
+        "Charts, data grids and PDF and spreadsheet export",
+        "Voice input for faster entry",
+        "Automated QA and production builds on merge"
+      ],
+      "stack": ["Flutter", "Dart", "GetX", "Dio", "GitHub Actions"]
+    },
+    {
+      "id": "multiplatform-ticketing",
+      "name": "Ticket and knowledge app on Kotlin Multiplatform",
+      "summary": "One shared codebase for Android and iOS, with typed API errors, retries and redacted logs.",
+      "status": "Company project, details confidential",
+      "stack": ["Kotlin Multiplatform", "Compose Multiplatform", "Ktor", "Koin"]
+    },
+    {
+      "id": "field-service-tracker",
+      "name": "Field service and job tracking app",
+      "summary": "A cross-platform app for scheduling service jobs and following them to completion.",
+      "status": "Company project, details confidential",
+      "stack": ["Kotlin Multiplatform", "Compose Multiplatform"]
+    },
+    {
+      "id": "flutter-practice-apps",
+      "name": "Flutter practice apps",
+      "summary": "The small apps I built while learning Flutter in 2023 and 2024: meals, expense tracker, shopping list, quiz, reminders and more.",
+      "stack": ["Flutter", "Dart"],
+      "links": { "source": "https://github.com/Morvalbrock?tab=repositories" }
+    }
+  ],
+  "achievements": [
+    {
+      "title": "Three websites live in production",
+      "description": "Designed, built and deployed an e-commerce store and two studio websites.",
+      "date": "2026"
+    },
+    {
+      "title": "Over 1,100 commits to enterprise mobile apps in one year",
+      "description": "Across Flutter and Kotlin Multiplatform codebases.",
+      "date": "2026"
+    },
+    {
+      "title": "Started working professionally as a Flutter developer",
+      "date": "2023-05"
+    }
+  ],
+  "contact": {
+    "email": "agilansr222@gmail.com",
+    "github": "https://github.com/Morvalbrock"
+  }
 }

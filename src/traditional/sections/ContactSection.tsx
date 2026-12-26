@@ -5,6 +5,7 @@ import { EmptyState, Section } from '../../components/common/Section';
 import { useTranslation } from '../../i18n/useTranslation';
 import { assetPath } from '../../utils/assetPath';
 import type { PublicContact } from '../../types/portfolio.types';
+import { ART } from '../art';
 
 export function ContactSection({ contact }: { contact: PublicContact }) {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export function ContactSection({ contact }: { contact: PublicContact }) {
   }
 
   return (
-    <Section id="contact" title={t('sections.contact')}>
+    <Section id="contact" title={t('sections.contact')} art={ART.contact}>
       {!hasAny ? (
         <EmptyState message={t('empty.noContact')} />
       ) : (

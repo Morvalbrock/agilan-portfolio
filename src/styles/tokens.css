@@ -1,15 +1,16 @@
+/* Warm cream paper, deep green ink and soft sage surfaces, taken from the illustrated mockups. */
 @theme {
-  --color-cream: #f5f1e8;
-  --color-sage: #8ba888;
-  --color-forest: #203c36;
+  --color-cream: #fbf2e8;
+  --color-sage: #dfe6ce;
+  --color-forest: #214e35;
   --color-gold: #e9b872;
-  --color-navy: #18252f;
-  --color-paper: #fbf8f1;
-  --color-line: #d9d2c0;
-  --color-muted: #4a5a60;
+  --color-navy: #1d3326;
+  --color-paper: #fffaf1;
+  --color-line: #dcd9c6;
+  --color-muted: #55645a;
 
-  --font-display: 'Space Grotesk Variable', 'Noto Sans Tamil Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', 'Noto Sans Tamil Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', 'Noto Sans Tamil Variable', system-ui, sans-serif;
 
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
 }

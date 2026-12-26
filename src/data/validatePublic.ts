@@ -69,8 +69,8 @@ export function validatePublicData(data: unknown): ValidationResult {
   } else err('profile', 'must be an object');
 
   listOf(data.education, 'education', (o, p) => {
-    checkKeys(o, p, ['institution', 'qualification'], ['start', 'end', 'status']);
-    str(o.institution, `${p}.institution`);
+    checkKeys(o, p, ['qualification'], ['institution', 'start', 'end', 'status']);
+    str(o.institution, `${p}.institution`, false);
     str(o.qualification, `${p}.qualification`);
     date(o.start, `${p}.start`, false);
     date(o.end, `${p}.end`, false);
@@ -78,11 +78,12 @@ export function validatePublicData(data: unknown): ValidationResult {
   });
 
   listOf(data.experience, 'experience', (o, p) => {
-    checkKeys(o, p, ['organization', 'role', 'start'], ['end', 'highlights']);
+    checkKeys(o, p, ['organization', 'role'], ['start', 'end', 'past', 'highlights']);
     str(o.organization, `${p}.organization`);
     str(o.role, `${p}.role`);
-    date(o.start, `${p}.start`);
+    date(o.start, `${p}.start`, false);
     date(o.end, `${p}.end`, false);
+    if (o.past !== undefined && typeof o.past !== 'boolean') err(`${p}.past`, 'must be a boolean');
     if (o.highlights !== undefined) strList(o.highlights, `${p}.highlights`);
   });
 

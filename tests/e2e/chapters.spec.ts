@@ -149,7 +149,7 @@ test('the chapter panel is an accessible dialog: focus in, background inert, Tab
   ).toBe(false);
 });
 
-test('chapters with no confirmed content say so honestly, and Close works', async ({ page }) => {
+test('a chapter panel shows the published records, and Close works', async ({ page }) => {
   await open(page);
   await (await menuItem(page, 'Projects')).click();
   // Wait for the Projects line itself: the avatar passes other chapters on the way, each with its own bubble.
@@ -157,7 +157,7 @@ test('chapters with no confirmed content say so honestly, and Close works', asyn
   await page.getByRole('button', { name: 'Open chapter' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: en.chapters.projects.title })).toBeVisible();
-  await expect(dialog.getByRole('note')).toHaveText(en.empty.unconfirmed);
+  await expect(dialog.getByText('Ungal Nesavalan')).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toHaveCount(0);
 });

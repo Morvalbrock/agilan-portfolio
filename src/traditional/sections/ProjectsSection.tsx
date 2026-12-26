@@ -3,6 +3,7 @@ import { EmbeddedContext, EmptyState, Section } from '../../components/common/Se
 import { useTranslation } from '../../i18n/useTranslation';
 import { assetPath } from '../../utils/assetPath';
 import type { PublicProject } from '../../types/portfolio.types';
+import { ART } from '../art';
 
 export function ProjectsSection({
   items,
@@ -14,15 +15,21 @@ export function ProjectsSection({
   const { t } = useTranslation();
   const embedded = useContext(EmbeddedContext);
   return (
-    <Section id="projects" title={t('sections.projects')} contentLang={contentLang}>
+    <Section
+      id="projects"
+      title={t('sections.projects')}
+      contentLang={contentLang}
+      art={ART.web}
+      wide
+    >
       {items.length === 0 ? (
         <EmptyState message={t('empty.unconfirmed')} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul data-reveal="stagger" className="grid gap-5 md:grid-cols-2">
           {items.map((p) => (
             <li key={p.id} id={`project-${p.id}`}>
               <Card embedded={embedded} name={p.name}>
-                <p className="mb-2">{p.summary}</p>
+                <p className="mb-3 text-muted">{p.summary}</p>
                 {p.role && (
                   <p className="text-sm">
                     <strong>{t('ui.role')}:</strong> {p.role}
@@ -59,21 +66,21 @@ export function ProjectsSection({
                   />
                 ))}
                 {p.links && (p.links.demo || p.links.source) && (
-                  <p className="mt-3 flex flex-wrap gap-4 text-sm">
+                  <p className="mt-4 flex flex-wrap gap-3 text-sm">
                     {p.links.demo && (
                       <a
                         href={p.links.demo}
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center underline"
+                        className="inline-flex min-h-11 items-center rounded-full bg-forest px-5 font-semibold text-cream no-underline hover:bg-navy"
                       >
-                        {t('ui.demo')}
+                        {t('ui.demo')} <span aria-hidden="true">&nbsp;→</span>
                       </a>
                     )}
                     {p.links.source && (
                       <a
                         href={p.links.source}
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center underline"
+                        className="inline-flex min-h-11 items-center rounded-full border-2 border-forest px-5 font-semibold text-forest no-underline hover:bg-forest hover:text-cream"
                       >
                         {t('ui.source')}
                       </a>
@@ -104,15 +111,15 @@ function Card({
 }) {
   if (embedded) {
     return (
-      <details className="rounded-card border border-line bg-paper p-3">
+      <details className="card p-3 shadow-none">
         <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">{name}</summary>
         <div className="pt-1">{children}</div>
       </details>
     );
   }
   return (
-    <article className="h-full rounded-card border border-line bg-paper p-4">
-      <h3 className="text-lg font-semibold">{name}</h3>
+    <article className="card card-hover h-full p-6">
+      <h3 className="mb-2 text-2xl font-bold">{name}</h3>
       {children}
     </article>
   );

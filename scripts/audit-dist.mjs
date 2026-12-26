@@ -1,4 +1,4 @@
-// Fails if any string from unapproved draft records appears in the built bundle.
+// Fails if any string from unapproved draft records (records marked "approved": true are skipped) appears in the built bundle.
 // Drafts are gitignored, so this is meaningful on a machine that has them; on a clean clone it
 // still checks for reference-asset leakage and reports that no drafts were available.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -31,7 +31,8 @@ const collect = (v, key = '') => {
     if (/^(name|company|institution|description|repo|draftproject)$/.test(k) && v.length >= 6)
       needles.add(v);
   } else if (Array.isArray(v)) v.forEach((x) => collect(x, key));
-  else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => collect(x, k));
+  else if (v && typeof v === 'object' && v.approved !== true)
+    Object.entries(v).forEach(([k, x]) => collect(x, k));
 };
 let draftFiles = 0;
 if (existsSync(draftDir)) {

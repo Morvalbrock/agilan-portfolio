@@ -12,3 +12,120 @@
 .fade-up {
   animation: fade-up 0.5s ease-out both;
 }
+
+/* Scroll cue: the wheel dot slides down inside the mouse outline. */
+@keyframes wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+.wheel {
+  animation: wheel 1.6s ease infinite;
+}
+
+/*
+ * Scroll reveals (see useScrollReveal). `up` rises, `right` slides in from the side, `stagger` raises its
+ * children one after another. All are skipped under reduced motion.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(64px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Illustrations bob gently, like the scene is alive. */
+@keyframes float {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .float {
+    animation: float 3.2s ease-in-out infinite alternate;
+  }
+
+  .reveal-on [data-reveal]:not([data-reveal='stagger']):not([data-shown]),
+  .reveal-on [data-reveal='stagger']:not([data-shown]) > * {
+    opacity: 0;
+  }
+  .reveal-on [data-reveal='up'][data-shown] {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .reveal-on [data-reveal='right'][data-shown] {
+    animation: slide-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .reveal-on [data-reveal='stagger'][data-shown] > * {
+    animation: pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  [data-reveal='stagger'] > :nth-child(2) {
+    --i: 1;
+  }
+  [data-reveal='stagger'] > :nth-child(3) {
+    --i: 2;
+  }
+  [data-reveal='stagger'] > :nth-child(4) {
+    --i: 3;
+  }
+  [data-reveal='stagger'] > :nth-child(5) {
+    --i: 4;
+  }
+  [data-reveal='stagger'] > :nth-child(6) {
+    --i: 5;
+  }
+  [data-reveal='stagger'] > :nth-child(7) {
+    --i: 6;
+  }
+  [data-reveal='stagger'] > :nth-child(8) {
+    --i: 7;
+  }
+  [data-reveal='stagger'] > :nth-child(n + 9) {
+    --i: 8;
+  }
+
+  /* Cards lift under the pointer. */
+  .card-hover {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 34px rgb(50 75 36 / 0.16);
+  }
+}

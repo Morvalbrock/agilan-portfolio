@@ -78,7 +78,9 @@
     "loadingWorld": "Loading the world…",
     "speaker": "Agilan",
     "stageGuided": "3D journey. Scroll the page to move along the path.",
-    "stageFree": "3D journey, free exploration. Use WASD or arrow keys to walk, Shift to run, E to interact."
+    "stageFree": "3D journey, free exploration. Use WASD or arrow keys to walk, Shift to run, E to interact.",
+    "explore": "Explore My Work",
+    "scroll": "Scroll to explore"
   },
   "hero": {
     "greeting": "Hello, I’m Agilan.",
@@ -101,7 +103,7 @@
   },
   "skillGroups": {
     "professional": "Professional experience",
-    "learning": "Currently learning"
+    "learning": "Also building with"
   },
   "empty": {
     "unconfirmed": "Details for this section will be published once they are confirmed.",
@@ -142,5 +144,23 @@
     "tipGuided": "Scroll to walk the journey.",
     "tipFree": "Walk with WASD or the arrow keys.",
     "tipTouch": "Drag the stick or tap the ground to walk."
+  },
+  "about": {
+    "body": "Since 2023 I have worked as a Flutter developer on enterprise mobile apps: ticketing, textile workflow and field-service tools. My work covers security-hardened releases, automated builds and, more recently, Kotlin Multiplatform. Outside work I design and ship websites with Next.js, and I am exploring how AI can take software from requirements to deployment."
+  },
+  "stats": {
+    "years": "Years building apps",
+    "projects": "Projects",
+    "live": "Live websites"
+  },
+  "taglines": {
+    "about": "Who I am",
+    "education": "Where it began",
+    "experience": "Mobile app development",
+    "skills": "The tools I use",
+    "projects": "Featured work",
+    "innovation": "Smarter workflows",
+    "achievements": "Milestones",
+    "contact": "Get in touch"
   }
 }

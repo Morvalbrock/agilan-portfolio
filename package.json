@@ -21,7 +21,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/noto-sans-tamil": "^6.0.0",
-    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource-variable/outfit": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "lucide-react": "^1.96.0",

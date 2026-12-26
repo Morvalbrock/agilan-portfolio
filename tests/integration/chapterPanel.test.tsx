@@ -8,6 +8,17 @@ import { useSettingsStore } from '../../src/stores/useSettingsStore';
 import { CHAPTER_IDS } from '../../src/types/world.types';
 import type { PublicData } from '../../src/types/portfolio.types';
 
+/** The state before any record is published: profile only. */
+const empty: PublicData = {
+  ...publicData,
+  education: [],
+  experience: [],
+  skills: { professional: [], learning: [] },
+  projects: [],
+  achievements: [],
+  contact: {},
+};
+
 const full: PublicData = {
   ...publicData,
   education: [{ institution: 'Test College', qualification: 'Diploma' }],
@@ -35,7 +46,7 @@ describe('ChapterContent', () => {
   });
 
   it('shows the same honest empty state as the page when nothing is confirmed', () => {
-    render(<ChapterContent chapter="education" data={publicData} />);
+    render(<ChapterContent chapter="education" data={empty} />);
     expect(screen.getByRole('note')).toHaveTextContent(/will be published once they are confirmed/);
   });
 

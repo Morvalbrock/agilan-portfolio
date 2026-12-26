@@ -51,7 +51,7 @@ test('Start My Journey opens the journey with its header; the logo leads back to
   await expect(page.getByRole('progressbar', { name: en.ui.journeyProgress })).toBeVisible();
 
   await page.getByRole('link', { name: en.ui.home }).click();
-  await expect(page.getByRole('heading', { level: 1, name: en.hero.greeting })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: /Agilan/ })).toBeVisible({
     timeout: 20000,
   });
 });

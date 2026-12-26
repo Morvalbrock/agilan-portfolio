@@ -7,6 +7,17 @@ import { publicData } from '../../src/data';
 import { useSettingsStore } from '../../src/stores/useSettingsStore';
 import type { PublicData } from '../../src/types/portfolio.types';
 
+/** The state before any record is published: profile only. */
+const empty: PublicData = {
+  ...publicData,
+  education: [],
+  experience: [],
+  skills: { professional: [], learning: [] },
+  projects: [],
+  achievements: [],
+  contact: {},
+};
+
 const full: PublicData = {
   ...publicData,
   education: [
@@ -42,7 +53,7 @@ describe('TraditionalPortfolio', () => {
   it('renders every section with a labelled heading and a skip link', () => {
     render(<TraditionalPortfolio data={publicData} />);
     expect(
-      screen.getByRole('heading', { level: 1, name: /Hello, I’m Agilan/ }),
+      screen.getByRole('heading', { level: 1, name: publicData.profile.displayName }),
     ).toBeInTheDocument();
     for (const name of [
       'About',
@@ -64,7 +75,7 @@ describe('TraditionalPortfolio', () => {
   });
 
   it('shows truthful empty states and no contact links when data is absent', () => {
-    render(<TraditionalPortfolio data={publicData} />);
+    render(<TraditionalPortfolio data={empty} />);
     expect(screen.getAllByRole('note')).toHaveLength(6); // edu, exp, skills, projects, achievements, contact
     expect(screen.getByText(/Public contact details have not been published/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /mailto|GitHub|LinkedIn|resume/i })).toBeNull();
@@ -100,7 +111,6 @@ describe('TraditionalPortfolio', () => {
     render(<TraditionalPortfolio data={full} />);
     await user.click(screen.getByRole('button', { name: 'தமிழ்' }));
     expect(document.documentElement.lang).toBe('ta');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('வணக்கம்');
     expect(screen.getByRole('button', { name: 'தமிழ்' })).toHaveAttribute('aria-pressed', 'true');
     const exp = screen.getByRole('region', { name: 'பணி அனுபவம்' });
     expect(within(exp).getByText('Acme').closest('[lang]')).toHaveAttribute('lang', 'en');

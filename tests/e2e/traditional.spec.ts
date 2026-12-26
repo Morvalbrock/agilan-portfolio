@@ -6,7 +6,13 @@ const WIDTHS = [320, 375, 768, 1440];
 async function settle(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await Promise.all(document.getAnimations().map((a) => a.finished));
+    // Looping decorations (the scroll cue) never finish; wait only for the ones that end.
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    );
   });
 }
 
@@ -30,7 +36,7 @@ for (const width of WIDTHS) {
     test('loads cleanly, no horizontal overflow, no axe violations (en + ta)', async ({ page }) => {
       const problems = collectProblems(page);
       await page.goto('/');
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Hello');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Agilan');
       await settle(page);
 
       const overflow = await page.evaluate(
@@ -50,7 +56,7 @@ for (const width of WIDTHS) {
 
       await page.getByRole('button', { name: 'தமிழ்' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('வணக்கம்');
+      await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('என்னைப் பற்றி');
       await settle(page);
       const overflowTa = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,

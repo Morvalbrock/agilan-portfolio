@@ -7,7 +7,8 @@ export interface PublicProfile {
 }
 
 export interface PublicEducation {
-  institution: string;
+  /** Omitted when the institution is not published. */
+  institution?: string;
   qualification: string;
   /** YYYY or YYYY-MM */
   start?: string;
@@ -18,10 +19,12 @@ export interface PublicEducation {
 export interface PublicExperience {
   organization: string;
   role: string;
-  /** YYYY-MM */
-  start: string;
+  /** YYYY-MM; omitted when the start date is not published */
+  start?: string;
   /** YYYY-MM; omit when current */
   end?: string;
+  /** True for a role that has ended but whose end date is not published (so it is not shown as current). */
+  past?: boolean;
   highlights?: string[];
 }
 
