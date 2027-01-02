@@ -6,26 +6,55 @@
     "summary": "I build mobile applications, enterprise solutions and AI-driven software delivery workflows."
   },
   "education": [
-    { "qualification": "B.E. Computer Science and Engineering" },
-    { "institution": "Kavery Polytechnic", "qualification": "Diploma", "end": "2017" },
-    { "qualification": "Higher secondary education", "end": "2015" }
+    {
+      "institution": "Al-Ameen Engineering College, Erode",
+      "qualification": "B.E. Computer Science and Engineering",
+      "start": "2022",
+      "end": "2025"
+    },
+    {
+      "institution": "Kavery Polytechnic College, Machari",
+      "qualification": "Diploma",
+      "start": "2015",
+      "end": "2017"
+    },
+    {
+      "institution": "Government Higher Secondary School, Mettur",
+      "qualification": "Higher secondary education (HSC)",
+      "start": "2013",
+      "end": "2015"
+    }
   ],
   "experience": [
     {
-      "organization": "Tamilzorous",
-      "role": "Flutter Developer",
+      "organization": "Tamilzorous Private Limited, Salem",
+      "role": "Module Lead (Flutter Developer)",
+      "start": "2025-02",
       "highlights": [
-        "Develop enterprise mobile apps for ticketing, textile workflow and field-service operations with Flutter, GetX and Dio.",
+        "Develop Flutter mobile applications for Android and iOS across textile, healthcare and enterprise domains.",
+        "Built textile-based applications for Soft Silks and Pure Silks.",
+        "Worked on the customer and doctor applications for the Telth Care platform, including video calling, scheduling, an earnings dashboard and multilingual support.",
+        "Building the TVS Techline X application for dealers, agencies and field employees.",
         "Work on security-hardened releases: SSL certificate pinning, AES encryption, secure storage and obfuscated builds.",
         "Ship QA and production builds through GitHub Actions and Firebase App Distribution.",
         "Build shared Android and iOS apps with Kotlin Multiplatform and Compose Multiplatform."
       ]
     },
     {
-      "organization": "Honey Iconics",
+      "organization": "HoneyIconics, Coimbatore",
       "role": "Flutter Developer",
-      "start": "2023-05",
-      "past": true
+      "start": "2023-04",
+      "end": "2025-02",
+      "highlights": [
+        "Developed Android and iOS applications using Flutter and Android Studio.",
+        "Designed, implemented and tested Flutter and Dart code with custom widgets.",
+        "Configured push notifications using Firebase Cloud Messaging.",
+        "Integrated RESTful APIs with JSON responses and a SQLite database.",
+        "Published applications on the Play Store.",
+        "Implemented Google Maps, analytics, location services and notifications.",
+        "Created reusable UI components and optimized app performance.",
+        "Developed and maintained e-commerce software solutions."
+      ]
     }
   ],
   "skills": {
@@ -34,15 +63,29 @@
       "Dart",
       "Android",
       "iOS",
+      "Android Studio",
       "GetX",
+      "Riverpod",
       "Dio",
-      "REST API integration",
-      "Firebase",
+      "Lottie",
+      "Geolocator",
+      "REST APIs",
+      "JSON",
+      "Firebase Cloud Messaging",
       "Crashlytics",
-      "Git",
+      "Firebase Remote Config",
+      "Google Maps",
+      "Agora",
+      "Site24x7",
+      "Microsoft Clarity",
+      "PayU",
+      "PhonePe",
+      "AES-GCM-256",
+      "ECDH",
       "SSL pinning",
-      "AES-GCM",
-      "ECDH"
+      "freeRASP",
+      "Keystore/Keychain",
+      "Git"
     ],
     "learning": [
       "Kotlin Multiplatform",
@@ -60,6 +103,51 @@
   },
   "projects": [
     {
+      "id": "techline-x",
+      "name": "Techline X Application (TVS Motor)",
+      "summary": "An enterprise Flutter app for TVS Motor dealers, agencies and field employees.",
+      "status": "Company project",
+      "features": [
+        "Dealer-service mobile app with multi-tenant login for Dealer, Agency and Employee flows",
+        "End-to-end API encryption using AES-GCM-256 with ECDH key exchange through a custom Dio interceptor",
+        "Hardened against VAPT findings using freeRASP with root, jailbreak, hook and emulator detection",
+        "SSL certificate pinning, secure Keystore and Keychain storage, and screen-capture protection",
+        "Single-flight refresh token flow in the auth interceptor with a retry-once guard and atomic logout",
+        "Site24x7 APM, Firebase Crashlytics and Firebase Remote Config for monitoring and feature kill switches",
+        "AI chatbot with SSE streaming, camera-based VIN scanner with OCR, and a ticket creation wizard with AI suggestions",
+        "Reusable widgets for audio recording, multi-file upload with progress, speech-to-text and an offline banner",
+        "FCM push notifications, English and Tamil localization, and forced app-upgrade gating"
+      ],
+      "stack": ["Flutter", "Dart", "Dio", "Firebase", "freeRASP", "Site24x7"]
+    },
+    {
+      "id": "telth-care",
+      "name": "Telth Care Application",
+      "summary": "A healthcare application platform with separate apps for customers and doctors.",
+      "status": "Company project",
+      "features": [
+        "Features for the Customer and Doctor applications in a collaborative healthcare platform",
+        "Video call consultations using Agora",
+        "Appointment scheduling, earnings dashboard, e-prescription module, customer reviews and multi-language localization",
+        "API services for data flow between the doctor and customer apps",
+        "Performance optimization and a smooth UI/UX experience"
+      ],
+      "stack": ["Flutter", "Dart", "Agora", "REST APIs"]
+    },
+    {
+      "id": "weaver-pro",
+      "name": "Weaver Pro - Textile Manufacturing Workflow Suite",
+      "summary": "A textile and saree manufacturing ERP: a two-app suite that replaced paper job cards from yarn preparation to dispatch.",
+      "status": "Company project",
+      "features": [
+        "Real-time job sync between phones and tablets",
+        "Weaver Pro Mobile: role-based worker app for Weaver, Roller, Winder, Twister, Warper and Dyer, with offline-first logging and barcode/QR scanning",
+        "Weaver Pro Tab: tablet app for Saree Checker (QC), Saree Receiver and Delivery Manager, with on-device PDF challans and QC reports",
+        "Multilingual UI and Firebase push notifications"
+      ],
+      "stack": ["Flutter", "Dart", "GetX", "Firebase"]
+    },
+    {
       "id": "ungal-nesavalan",
       "name": "Ungal Nesavalan",
       "summary": "A saree e-commerce store with a full storefront, customer accounts, checkout and an admin panel.",
@@ -72,7 +160,7 @@
       ],
       "stack": ["Next.js 15", "TypeScript", "Tailwind CSS", "Zustand", "React Hook Form", "Zod"],
       "links": {
-        "demo": "https://ungal-nesavalan.vercel.app",
+        "demo": "https://ungalnesavalan.com/",
         "source": "https://github.com/Morvalbrock/ungal-nesavalan"
       }
     },
@@ -109,28 +197,16 @@
       }
     },
     {
-      "id": "enterprise-ticketing",
-      "name": "Enterprise ticketing and support app",
-      "summary": "A mobile app that field and support teams use to raise, track and resolve tickets.",
-      "status": "Company project, details confidential",
+      "id": "metamax-apps",
+      "name": "Metamax Apps",
+      "summary": "Client corrections, maintenance and support for mobile applications at Metamax Apps, a mobile application development company in Coimbatore.",
       "features": [
-        "Separate development and production flavours",
-        "SSL certificate pinning, encrypted payloads and secure storage",
-        "Push notifications and remote configuration"
-      ],
-      "stack": ["Flutter", "Dart", "GetX", "Dio", "Firebase"]
-    },
-    {
-      "id": "textile-workflow",
-      "name": "Textile workflow apps for phone and tablet",
-      "summary": "A pair of apps that follow textile orders from the loom to delivery, with a tablet edition for data-heavy screens.",
-      "status": "Company project, details confidential",
-      "features": [
-        "Charts, data grids and PDF and spreadsheet export",
-        "Voice input for faster entry",
-        "Automated QA and production builds on merge"
-      ],
-      "stack": ["Flutter", "Dart", "GetX", "Dio", "GitHub Actions"]
+        "Client correction and support work, including complex client-reported issues",
+        "Application stability and performance optimization",
+        "PhonePe Payment Gateway integration",
+        "Testing and quality assurance across multiple application projects",
+        "Ongoing maintenance and technical support with cross-functional teams"
+      ]
     },
     {
       "id": "multiplatform-ticketing",
@@ -156,6 +232,14 @@
   ],
   "achievements": [
     {
+      "title": "Built a security-hardened enterprise app for TVS Motor",
+      "description": "With encrypted APIs, certificate pinning and runtime protection."
+    },
+    {
+      "title": "Developed and published multiple mobile applications",
+      "description": "Released on the Play Store with a focus on performance and user satisfaction."
+    },
+    {
       "title": "Three websites live in production",
       "description": "Designed, built and deployed an e-commerce store and two studio websites.",
       "date": "2026"
@@ -167,11 +251,12 @@
     },
     {
       "title": "Started working professionally as a Flutter developer",
-      "date": "2023-05"
+      "date": "2023-04"
     }
   ],
   "contact": {
     "email": "agilansr222@gmail.com",
-    "github": "https://github.com/Morvalbrock"
+    "github": "https://github.com/Morvalbrock",
+    "linkedin": "https://www.linkedin.com/in/agilan-s-b6913421a"
   }
 }
