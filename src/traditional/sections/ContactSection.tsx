@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Download, ExternalLink, Mail } from 'lucide-react';
+import { Copy, Download, ExternalLink, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Button, LinkButton } from '../../components/common/Button';
 import { EmptyState, Section } from '../../components/common/Section';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -10,7 +10,9 @@ import { ART } from '../art';
 export function ContactSection({ contact }: { contact: PublicContact }) {
   const { t } = useTranslation();
   const [message, setMessage] = useState('');
-  const hasAny = Boolean(contact.email || contact.github || contact.linkedin || contact.resume);
+  const hasAny = Boolean(
+    contact.email || contact.phone || contact.github || contact.linkedin || contact.resume,
+  );
 
   async function copyEmail() {
     try {
@@ -37,6 +39,22 @@ export function ContactSection({ contact }: { contact: PublicContact }) {
                 <Copy aria-hidden size={18} />
                 {t('ui.copyEmail')}
               </Button>
+            </>
+          )}
+          {contact.phone && (
+            <>
+              <LinkButton href={`tel:${contact.phone}`} variant="secondary">
+                <Phone aria-hidden size={18} />
+                {contact.phone}
+              </LinkButton>
+              <LinkButton
+                href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`}
+                rel="noopener noreferrer"
+                variant="secondary"
+              >
+                <MessageCircle aria-hidden size={18} />
+                {t('showcase.whatsapp')}
+              </LinkButton>
             </>
           )}
           {contact.linkedin && (

@@ -39,6 +39,7 @@ const full: PublicData = {
   achievements: [{ title: 'Milestone', date: '2024-01' }],
   contact: {
     email: 'hi@example.com',
+    phone: '+911234567890',
     github: 'https://github.com/example',
     resume: 'assets/documents/resume.pdf',
   },
@@ -89,6 +90,14 @@ describe('TraditionalPortfolio', () => {
     expect(screen.getByRole('link', { name: /hi@example.com/ })).toHaveAttribute(
       'href',
       'mailto:hi@example.com',
+    );
+    expect(screen.getByRole('link', { name: '+911234567890' })).toHaveAttribute(
+      'href',
+      'tel:+911234567890',
+    );
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/911234567890',
     );
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
