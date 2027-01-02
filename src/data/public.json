@@ -123,6 +123,7 @@
     },
     {
       "id": "telth-care",
+      "logo": "assets/images/projects/logos/telth-care.png",
       "name": "Telth Care Application",
       "summary": "A healthcare application platform with separate apps for customers and doctors.",
       "status": "Company project",
