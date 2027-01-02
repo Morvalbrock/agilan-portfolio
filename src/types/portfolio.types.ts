@@ -42,6 +42,8 @@ export interface PublicProject {
   stack?: string[];
   status?: string;
   links?: { demo?: string; source?: string };
+  /** Square brand mark shown on the project card; decorative, so it carries no alt text. */
+  logo?: string;
   screenshots?: { src: string; alt: string }[];
 }
 
@@ -55,6 +57,8 @@ export interface PublicContact {
   email?: string;
   github?: string;
   linkedin?: string;
+  /** International format, e.g. +911234567890. Used for the WhatsApp chat link. */
+  phone?: string;
   /** Path relative to public/, e.g. assets/documents/resume.pdf */
   resume?: string;
 }

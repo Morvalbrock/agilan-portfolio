@@ -59,7 +59,7 @@ export function TraditionalPortfolio({ data, onStartJourney }: Props) {
       >
         {t('ui.skipToContent')}
       </a>
-      <Header name={data.profile.displayName} />
+      <Header name={data.profile.displayName} linkedin={data.contact.linkedin} />
       <main id="main" ref={main} tabIndex={-1}>
         <HeroSection
           displayName={data.profile.displayName}

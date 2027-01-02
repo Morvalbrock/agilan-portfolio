@@ -104,6 +104,7 @@
   "projects": [
     {
       "id": "techline-x",
+      "logo": "assets/images/projects/logos/techline-x.png",
       "name": "Techline X Application (TVS Motor)",
       "summary": "An enterprise Flutter app for TVS Motor dealers, agencies and field employees.",
       "status": "Company project",
@@ -149,6 +150,7 @@
     },
     {
       "id": "ungal-nesavalan",
+      "logo": "assets/images/projects/logos/ungal-nesavalan.webp",
       "name": "Ungal Nesavalan",
       "summary": "A saree e-commerce store with a full storefront, customer accounts, checkout and an admin panel.",
       "status": "Live",
@@ -166,6 +168,7 @@
     },
     {
       "id": "estateframe-digital",
+      "logo": "assets/images/projects/logos/estateframe-digital.png",
       "name": "EstateFrame Digital",
       "summary": "A dark editorial website for a real-estate post-production studio, built around before-and-after imagery.",
       "status": "Live",
@@ -182,6 +185,7 @@
     },
     {
       "id": "pb-outsourcing",
+      "logo": "assets/images/projects/logos/pb-outsourcing.png",
       "name": "PB Outsourcing",
       "summary": "A services website for a photo and video editing business, covering eight editing disciplines.",
       "status": "Live",
@@ -257,6 +261,7 @@
   "contact": {
     "email": "agilansr222@gmail.com",
     "github": "https://github.com/Morvalbrock",
-    "linkedin": "https://www.linkedin.com/in/agilan-s-b6913421a"
+    "linkedin": "https://www.linkedin.com/in/agilan-s-b6913421a",
+    "phone": "+916383750315"
   }
 }

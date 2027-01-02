@@ -1,6 +1,6 @@
 import { useTranslation } from '../../i18n/useTranslation';
 
-export function Footer({ name }: { name: string }) {
+export function Footer({ name, topHref = '#top' }: { name: string; topHref?: string }) {
   const { t } = useTranslation();
   return (
     <footer className="on-dark bg-forest py-10 text-cream">
@@ -12,7 +12,7 @@ export function Footer({ name }: { name: string }) {
           </p>
         </div>
         <a
-          href="#top"
+          href={topHref}
           className="inline-flex min-h-11 items-center rounded-full border-2 border-cream px-5 text-sm font-medium text-cream no-underline hover:bg-cream hover:text-forest"
         >
           {t('ui.backToTop')} <span aria-hidden="true">&nbsp;↑</span>

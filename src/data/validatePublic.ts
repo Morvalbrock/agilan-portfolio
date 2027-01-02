@@ -99,7 +99,7 @@ export function validatePublicData(data: unknown): ValidationResult {
       o,
       p,
       ['id', 'name', 'summary'],
-      ['role', 'features', 'stack', 'status', 'links', 'screenshots'],
+      ['role', 'features', 'stack', 'status', 'links', 'logo', 'screenshots'],
     );
     if (typeof o.id !== 'string' || !ID_RE.test(o.id)) err(`${p}.id`, 'must be a lowercase slug');
     else if (ids.has(o.id)) err(`${p}.id`, 'duplicate id');
@@ -118,6 +118,13 @@ export function validatePublicData(data: unknown): ValidationResult {
         if (o.links.source !== undefined) httpsUrl(o.links.source, `${p}.links.source`);
       }
     }
+    if (
+      o.logo !== undefined &&
+      (typeof o.logo !== 'string' ||
+        !/^assets\/images\/projects\/[\w./-]+$/.test(o.logo) ||
+        o.logo.includes('..'))
+    )
+      err(`${p}.logo`, 'must be a relative path under assets/images/projects/');
     if (o.screenshots !== undefined) {
       listOf(o.screenshots, `${p}.screenshots`, (s, sp) => {
         checkKeys(s, sp, ['src', 'alt']);
@@ -141,11 +148,13 @@ export function validatePublicData(data: unknown): ValidationResult {
 
   if (isObj(data.contact)) {
     const c = data.contact;
-    checkKeys(c, 'contact', [], ['email', 'github', 'linkedin', 'resume']);
+    checkKeys(c, 'contact', [], ['email', 'github', 'linkedin', 'phone', 'resume']);
     if (c.email !== undefined && (typeof c.email !== 'string' || !EMAIL_RE.test(c.email)))
       err('contact.email', 'must be a valid email');
     if (c.github !== undefined) httpsUrl(c.github, 'contact.github');
     if (c.linkedin !== undefined) httpsUrl(c.linkedin, 'contact.linkedin');
+    if (c.phone !== undefined && (typeof c.phone !== 'string' || !/^\+\d{8,15}$/.test(c.phone)))
+      err('contact.phone', 'must be in international format, e.g. +911234567890');
     if (
       c.resume !== undefined &&
       (typeof c.resume !== 'string' || !/^assets\/documents\/[\w.-]+\.pdf$/.test(c.resume))

@@ -28,7 +28,7 @@ export function ProjectsSection({
         <ul data-reveal="stagger" className="grid gap-5 md:grid-cols-2">
           {items.map((p) => (
             <li key={p.id} id={`project-${p.id}`}>
-              <Card embedded={embedded} name={p.name}>
+              <Card embedded={embedded} name={p.name} logo={p.logo}>
                 <p className="mb-3 text-muted">{p.summary}</p>
                 {p.role && (
                   <p className="text-sm">
@@ -96,6 +96,15 @@ export function ProjectsSection({
   );
 }
 
+/** First letters of the first two words, for the badge a project without a logo gets. */
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join('');
+}
+
 /**
  * A project card. On the page it is a plain article; inside the 3D chapter panel it is a disclosure, so a
  * project's detail opens and closes with Enter/Space and is announced as expandable by screen readers.
@@ -103,10 +112,12 @@ export function ProjectsSection({
 function Card({
   embedded,
   name,
+  logo,
   children,
 }: {
   embedded: boolean;
   name: string;
+  logo?: string;
   children: ReactNode;
 }) {
   if (embedded) {
@@ -119,7 +130,26 @@ function Card({
   }
   return (
     <article className="card card-hover h-full p-6">
-      <h3 className="mb-2 text-2xl font-bold">{name}</h3>
+      <div className="mb-3 flex items-center gap-4">
+        {logo ? (
+          <img
+            src={assetPath(logo)}
+            alt=""
+            height={56}
+            loading="lazy"
+            decoding="async"
+            className="h-14 w-auto max-w-[50%] shrink-0 rounded-2xl border border-line bg-white object-contain shadow-sm"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-forest font-display text-xl font-extrabold tracking-tight text-cream shadow-sm"
+          >
+            {initials(name)}
+          </span>
+        )}
+        <h3 className="text-2xl font-bold">{name}</h3>
+      </div>
       {children}
     </article>
   );

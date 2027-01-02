@@ -92,6 +92,7 @@
     "summary": "I build mobile applications, enterprise solutions and AI-driven software delivery workflows."
   },
   "sections": {
+    "portfolio": "Portfolio",
     "about": "About",
     "education": "Education",
     "experience": "Experience",
@@ -162,5 +163,108 @@
     "innovation": "Smarter workflows",
     "achievements": "Milestones",
     "contact": "Get in touch"
+  },
+  "showcase": {
+    "tagline": "Working sites and apps you can open",
+    "intro": "My own projects, and working demos you can open and use right here: online stores, business websites, booking systems, business software and AI assistants. Search or filter to find what is closest to your business, try it, then ask for something similar.",
+    "filterLabel": "Filter by category",
+    "all": "All",
+    "categories": {
+      "ecommerce": "Online stores",
+      "business": "Business websites",
+      "booking": "Booking systems",
+      "software": "Business software",
+      "ai": "AI assistants",
+      "mobile": "Mobile apps"
+    },
+    "includes": "What you get",
+    "whatsapp": "WhatsApp",
+    "details": "View details",
+    "showing": "{n} shown",
+    "processTitle": "How I work",
+    "processTagline": "From idea to launch",
+    "processSteps": ["Discover", "Design", "Build", "Test", "Launch and support"],
+    "processBodies": [
+      "We talk through your goals, your users and your budget.",
+      "You review the layouts before any code is written.",
+      "You get regular progress you can open and try yourself.",
+      "I check it on real devices and fold in your feedback.",
+      "I deploy it, hand everything over and stay available."
+    ],
+    "qualityTitle": "Quality in every build",
+    "qualityTagline": "What you can expect",
+    "quality": [
+      "Responsive layouts checked on phone, tablet and desktop",
+      "Accessible: keyboard friendly, with readable contrast",
+      "Fast loading, with optimised images and code",
+      "Careful handling of sign-in, payments and customer data",
+      "Clean, documented code and a full handover",
+      "Support after launch"
+    ],
+    "ctaTitle": "Have a project in mind?",
+    "ctaBody": "Tell me what you need and I will reply with a plan, a timeline and a quote.",
+    "emailSubject": "Project enquiry",
+    "whatsappText": "Hi Agilan, I saw your portfolio and would like to discuss a project:",
+    "search": "Search",
+    "searchHint": "Try \"sarees\", \"clinic\" or \"billing\"",
+    "industry": "Industry",
+    "allIndustries": "All industries",
+    "industries": {
+      "retail": "Retail",
+      "food": "Food",
+      "healthcare": "Healthcare",
+      "realEstate": "Real estate",
+      "education": "Education",
+      "travel": "Travel",
+      "manufacturing": "Manufacturing",
+      "automotive": "Automotive",
+      "services": "Services",
+      "technology": "Technology",
+      "creative": "Creative",
+      "fashion": "Fashion",
+      "electronics": "Electronics",
+      "home": "Home and living",
+      "beauty": "Beauty",
+      "sports": "Sports"
+    },
+    "classes": {
+      "client": "Client project",
+      "personal": "Personal project",
+      "demo": "Interactive demo"
+    },
+    "legendTitle": "What the labels mean",
+    "legend": {
+      "client": "Work I did for a client or employer.",
+      "personal": "My own project, built and shipped by me.",
+      "demo": "A working sample in this site with an invented brand and sample data. Not a client project."
+    },
+    "live": "Live",
+    "none": "Nothing matches. Try another word or clear the filters.",
+    "tryDemo": "Try the demo",
+    "request": "Request similar project",
+    "intents": {
+      "similarWeb": "I want a similar website",
+      "similarApp": "I want a similar mobile app",
+      "similarSolution": "I want a similar solution",
+      "customize": "Customize this for my business",
+      "quote": "Request a quotation",
+      "consult": "Schedule a consultation",
+      "whatsapp": "Contact via WhatsApp"
+    },
+    "timeline": "Timeline",
+    "price": "Price range",
+    "backToPortfolio": "Back to portfolio",
+    "demoMissing": "This demo does not exist.",
+    "tryIt": "Try it",
+    "previewSize": "Preview size",
+    "devices": {
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "mobile": "Mobile"
+    },
+    "loadingDemo": "Loading the demo…",
+    "wantThis": "Want this for your business?",
+    "wantThisBody": "Choose an option and your email or WhatsApp opens with this demo already referenced.",
+    "preview": "Preview"
   }
 }
